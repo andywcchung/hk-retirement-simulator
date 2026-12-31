@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hk-retirement-simulator.netlify.app/sitemap.xml
