@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>香港退休缺口模擬器｜退休要幾多錢、強積金、長生津、香港年金</title>
-<meta name="description" content="香港退休缺口模擬器：逐月模擬退休本金、缺口同工作可選年齡，兩段式長壽橋分開定價，附強積金、長者生活津貼、高齡津貼、香港年金官方數字同十條退休問答。假設同公式公開，本地計算，不收集資料。">
+<title>香港退休缺口模擬器｜退休要幾多錢、強積金、長生津、香港年金、安老按揭</title>
+<meta name="description" content="香港退休缺口模擬器：逐月模擬退休本金、缺口同工作可選年齡，兩段式長壽橋分開定價，安老按揭同保單逆按試算，附強積金、長者生活津貼、高齡津貼、香港年金官方數字同十二條退休問答。假設同公式公開，本地計算，不收集資料。">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://hk-retirement-simulator.netlify.app/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_HK">
 <meta property="og:title" content="香港退休缺口模擬器">
-<meta property="og:description" content="退休要幾多錢先夠？逐月模擬退休本金同缺口，兩段式長壽橋，附強積金、長生津、生果金、香港年金官方數字。">
+<meta property="og:description" content="退休要幾多錢先夠？逐月模擬退休本金同缺口，兩段式長壽橋，安老按揭同保單逆按試算，附強積金、長生津、生果金、香港年金官方數字。">
 <meta property="og:url" content="https://hk-retirement-simulator.netlify.app/">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"香港退休缺口模擬器","url":"https://hk-retirement-simulator.netlify.app/","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"zh-Hant-HK","description":"逐月模擬香港退休本金、缺口同工作可選年齡，兩段式長壽橋，附強積金、長者生活津貼、高齡津貼、香港年金官方數字同十條退休問答。","offers":{"@type":"Offer","price":"0","priceCurrency":"HKD"}}
+{"@context":"https://schema.org","@type":"WebApplication","name":"香港退休缺口模擬器","url":"https://hk-retirement-simulator.netlify.app/","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"zh-Hant-HK","description":"逐月模擬香港退休本金、缺口同工作可選年齡，兩段式長壽橋，安老按揭同保單逆按試算，附強積金、長者生活津貼、高齡津貼、香港年金官方數字同十二條退休問答。","offers":{"@type":"Offer","price":"0","priceCurrency":"HKD"}}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -260,6 +260,30 @@ details code{background:var(--panel2);border:1px solid var(--line);border-radius
 .foot p{margin:var(--s2) 0}
 
 /* ===== Mobile: conclusion → inputs → detail, no sideways scroll ===== */
+
+/* ===== Reverse mortgage ===== */
+.rev-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4);margin-top:var(--s4);align-items:start}
+.rev-panel{border:1px solid var(--line);border-radius:var(--r);padding:var(--s4);background:var(--panel2)}
+.rev-panel h3{font-size:1.12rem}
+.rev-desc{color:var(--muted);font-size:.9rem;margin:var(--s2) 0 0}
+.rev-row{margin-top:var(--s4)}
+.rev-label{font-size:.85rem;font-weight:700;color:var(--muted)}
+.rev-row .presets{margin-top:var(--s2)}
+.rev-toggle{margin-top:var(--s4);background:var(--panel)}
+.rev-out{background:var(--accent-soft);border-radius:var(--r);padding:var(--s4);margin-top:var(--s4)}
+.rev-out-label{font-size:.85rem;font-weight:700;color:var(--muted)}
+.rev-out-val{font-size:clamp(1.7rem,4.5vw,2.2rem);font-weight:900;line-height:1.25;color:var(--accent)}
+.rev-out-note{font-size:.87rem;color:var(--muted);margin-top:2px}
+.rev-rows{margin:var(--s3) 0 0}
+.rev-rows>div{display:flex;justify-content:space-between;gap:var(--s4);padding:9px 0;border-bottom:1px dashed var(--line)}
+.rev-rows>div:last-child{border-bottom:none}
+.rev-rows dt{color:var(--muted);font-size:.9rem;font-weight:700;flex:none;max-width:45%}
+.rev-rows dd{margin:0;text-align:right;font-weight:700;font-size:.93rem}
+.rev-panel .src{font-size:.8rem;color:var(--muted);margin-top:var(--s3)}
+.rev-compare td:first-child{font-weight:900;white-space:nowrap}
+@media(max-width:900px){.rev-grid{grid-template-columns:1fr}.rev-compare td:first-child{white-space:normal}}
+@media(max-width:620px){table{table-layout:fixed}th,td{overflow-wrap:anywhere}.qa table,.rev-compare{font-size:.8rem}}
+
 @media(max-width:900px){
   .grid{grid-template-columns:1fr}
   .inst{grid-template-columns:1fr}
@@ -290,7 +314,7 @@ details code{background:var(--panel2);border:1px solid var(--line);border-radius
 
 <header class="hero">
   <h1>退休缺口，一眼睇清</h1>
-  <p class="lede">輸入資產、每月供款、強積金同退休支出，逐月模型即時計出缺口、所需本金同工作可選年齡；下方有兩段式長壽橋、敏感度，同頭十條附官方來源嘅退休問答。</p>
+  <p class="lede">輸入資產、每月供款、強積金同退休支出，逐月模型即時計出缺口、所需本金同工作可選年齡；下方有兩段式長壽橋、敏感度、安老按揭及保單逆按試算，同十二條附官方來源嘅退休問答。</p>
   <div class="badges">
     <span class="badge"><b>本地計算</b> 資料不離開你的瀏覽器</span>
     <span class="badge"><b>不收集資料</b> 不用註冊、不用登入</span>
@@ -317,7 +341,7 @@ details code{background:var(--panel2);border:1px solid var(--line);border-radius
   <div class="levers" id="levers">—</div>
   <div class="verdict-actions">
     <a class="btn" href="#inputs">調整我的數字 ↓</a>
-    <a class="btn secondary" href="#qa">先睇頭十條退休問答</a>
+    <a class="btn secondary" href="#qa">先睇十二條退休問答</a>
   </div>
 </section>
 
@@ -326,8 +350,9 @@ details code{background:var(--panel2);border:1px solid var(--line);border-radius
   <a href="#chart"><span class="n">2</span>資產走勢</a>
   <a href="#bridge"><span class="n">3</span>兩段式長壽橋</a>
   <a href="#sensitivity"><span class="n">4</span>敏感度</a>
-  <a href="#institutions"><span class="n">5</span>香港制度層</a>
-  <a href="#qa"><span class="n">6</span>退休問答</a>
+  <a href="#reverse"><span class="n">5</span>安老按揭及保單逆按</a>
+  <a href="#institutions"><span class="n">6</span>香港制度層</a>
+  <a href="#qa"><span class="n">7</span>退休問答</a>
 </nav>
 
 <div class="grid">
@@ -402,9 +427,118 @@ details code{background:var(--panel2);border:1px solid var(--line);border-radius
   </div>
 </div>
 
+<!-- reverse mortgage: 安老按揭 + 保單逆按 -->
+<section class="card" id="reverse" style="margin-top:16px" aria-label="安老按揭及保單逆按計劃試算">
+  <h2>逆按計劃：用物業或保單換每月現金流</h2>
+  <p class="sub">安老按揭同保單逆按係 HKMC「退休3寶」入面另外兩寶（第三寶係上方嘅香港年金）。兩者都係<strong>貸款，唔係收入</strong>：每月收到嘅年金會連同利息同按揭保費滾入總結欠，一般終身毋須還款，貸款終止時先由物業或保單償還；有餘額退還業主或遺產，差額按保險安排由香港按證保險有限公司承擔。每月年金金額定額不變，唔隨通脹調整。</p>
+  <div class="rev-grid">
+    <div class="rev-panel">
+      <h3>安老按揭計劃（物業逆按）</h3>
+      <p class="rev-desc">55歲或以上（未補地價資助出售房屋業主須60歲或以上），用香港住宅物業抵押，仍是業主、可繼續居住。以下按<strong>單人借款</strong>官方逐歲表試算；二人或三人共同借款金額較低，以最年輕借款人年齡計算。</p>
+      <div class="field">
+        <label for="revPropAge"><span>參加年齡</span><span class="val"><input type="number" id="revPropAge" min="55" max="85" step="1" value="70" inputmode="numeric"><span class="unit">歲</span></span></label>
+        <input type="range" id="revPropAgeRg" min="55" max="85" step="1" value="70" aria-label="安老按揭參加年齡滑桿">
+      </div>
+      <div class="field">
+        <label for="revPropValue"><span>物業估值</span><span class="val"><input type="number" id="revPropValue" min="500000" max="50000000" step="100000" value="6000000" inputmode="numeric"><span class="unit">HK$</span></span></label>
+        <div class="hint">以參加時估值輸入。指定物業價值上限：估值800萬或以下計100%；800萬以上部分計50%，上限2,500萬。未補地價資助房屋以市值扣減補地價計算。</div>
+        <input type="range" id="revPropValueRg" min="1000000" max="20000000" step="100000" value="6000000" aria-label="物業估值滑桿">
+      </div>
+      <div class="rev-row">
+        <span class="rev-label">年金年期</span>
+        <div class="presets" role="group" aria-label="安老按揭年金年期">
+          <button class="preset" type="button" data-rev="propTerm" data-val="10" aria-pressed="false">10年</button>
+          <button class="preset" type="button" data-rev="propTerm" data-val="15" aria-pressed="false">15年</button>
+          <button class="preset" type="button" data-rev="propTerm" data-val="20" aria-pressed="false">20年</button>
+          <button class="preset" type="button" data-rev="propTerm" data-val="life" aria-pressed="true">終身</button>
+        </div>
+      </div>
+      <div class="rev-row">
+        <span class="rev-label">利率計劃</span>
+        <div class="presets" role="group" aria-label="安老按揭利率計劃">
+          <button class="preset" type="button" data-rev="propPlan" data-val="float" aria-pressed="true">浮息</button>
+          <button class="preset" type="button" data-rev="propPlan" data-val="fixed" aria-pressed="false">定息</button>
+        </div>
+      </div>
+      <label class="toggle rev-toggle">
+        <input type="checkbox" id="revPropRefi">
+        <span><span class="t-label">轉按物業</span><br><span class="t-hint">指定物業價值上限改為估值80%（或與一般上限取較低者）。</span></span>
+      </label>
+      <div class="field">
+        <label for="revPropRate"><span>貸款利率假設（只用於結欠推算）</span><span class="val"><input type="number" id="revPropRate" min="0" max="10" step="0.1" value="4" inputmode="decimal"><span class="unit">%/年</span></span></label>
+        <div class="hint">定息計劃首30年年利率4%，其後為最優惠利率減2%；浮息為最優惠利率減2%。實際息率由按證保險公司不時釐定。</div>
+      </div>
+      <div class="rev-out" aria-live="polite">
+        <div class="rev-out-label">每月年金（官方表試算）</div>
+        <div class="rev-out-val num" id="revPropMonthly">—</div>
+        <div class="rev-out-note" id="revPropNote">—</div>
+      </div>
+      <dl class="rev-rows" id="revPropRows"></dl>
+      <p class="src">來源：香港按證保險有限公司《安老按揭計劃資料冊》2026年3月修訂版及《每月年金金額及最高一筆過貸款金額列表》2026年3月（浮息按2026年1月31日利率，即最優惠利率減2%計算）。
+      <a href="https://www.hkmc.com.hk/files/product_file/1/1509/C_HKMC%20RMP%20Info%20Pack.pdf" target="_blank" rel="noopener">官方資料冊（PDF）</a> ·
+      <a href="https://www.hkmc.com.hk/files/product_file/1/1471/C_Level%20of%20Monthly%20Payout%20and%20Maximum%20Lump-Sum%20Payout%20Amount%20at%20Closing%20%28March%202026%29.pdf" target="_blank" rel="noopener">官方逐歲年金表（PDF）</a></p>
+    </div>
+
+    <div class="rev-panel">
+      <h3>保單逆按計劃（保單逆按）</h3>
+      <p class="rev-desc">55歲或以上，用已完全清繳保費、無投資成份嘅壽險保單抵押。每月年金由按證保險公司按個別保單釐定（年齡、性別、年期、身故賠償），官方只公布一個例子，所以以下係<strong>按該例子比例推算</strong>，唔係報價。</p>
+      <div class="field">
+        <label for="revPolValue"><span>指定壽險保單價值（身故賠償）</span><span class="val"><input type="number" id="revPolValue" min="100000" max="15000000" step="100000" value="2000000" inputmode="numeric"><span class="unit">HK$</span></span></label>
+        <div class="hint">以參加時金額輸入。所有已抵押及擬抵押保單合計可用作計算年金嘅身故賠償總額上限1,500萬；超出按個別情況考慮。保單持有人及受保人須為借款人本人，受益人須為本人或遺產代理人。</div>
+        <input type="range" id="revPolValueRg" min="500000" max="10000000" step="100000" value="2000000" aria-label="指定壽險保單價值滑桿">
+      </div>
+      <div class="rev-row">
+        <span class="rev-label">年金年期</span>
+        <div class="presets" role="group" aria-label="保單逆按年金年期">
+          <button class="preset" type="button" data-rev="polTerm" data-val="5" aria-pressed="false">5年</button>
+          <button class="preset" type="button" data-rev="polTerm" data-val="10" aria-pressed="false">10年</button>
+          <button class="preset" type="button" data-rev="polTerm" data-val="15" aria-pressed="false">15年</button>
+          <button class="preset" type="button" data-rev="polTerm" data-val="20" aria-pressed="false">20年</button>
+          <button class="preset" type="button" data-rev="polTerm" data-val="life" aria-pressed="true">終身</button>
+        </div>
+      </div>
+      <div class="rev-row">
+        <span class="rev-label">利率計劃</span>
+        <div class="presets" role="group" aria-label="保單逆按利率計劃">
+          <button class="preset" type="button" data-rev="polPlan" data-val="float" aria-pressed="true">浮息</button>
+          <button class="preset" type="button" data-rev="polPlan" data-val="fixed" aria-pressed="false">定息</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="revPolRate"><span>貸款利率假設（只用於結欠推算）</span><span class="val"><input type="number" id="revPolRate" min="0" max="10" step="0.1" value="4" inputmode="decimal"><span class="unit">%/年</span></span></label>
+        <div class="hint">定息計劃首25年年利率4%，其後為最優惠利率減2.5%；浮息為最優惠利率減2.5%。實際息率由按證保險公司不時釐定。</div>
+      </div>
+      <div class="rev-out" aria-live="polite">
+        <div class="rev-out-label">每月年金（按官方例子比例推算）</div>
+        <div class="rev-out-val num" id="revPolMonthly">—</div>
+        <div class="rev-out-note" id="revPolNote">—</div>
+      </div>
+      <dl class="rev-rows" id="revPolRows"></dl>
+      <p class="src">來源：香港按證保險有限公司《保單逆按計劃》2026年3月修訂版小冊子。官方例子：65歲男性、身故賠償200萬；浮息按2026年1月31日利率（最優惠利率減2.5%）計算。結欠推算假設65歲開始領取。
+      <a href="https://www.hkmc.com.hk/files/product_file/31/1514/C_HKMC%20PRMP%20Leaflet.pdf" target="_blank" rel="noopener">官方小冊子（PDF）</a></p>
+    </div>
+  </div>
+
+  <div class="callout warn"><b>點樣放返入退休計劃：</b>逆按年金係定額名義金額，適合覆蓋基本生活費嘅一部分，唔適合當通脹調整後嘅全部支出。上面「覆蓋比例」用你輸入嘅每月支出同通脹假設計：年金折算今日購買力後覆蓋幾多，到預期壽命時同一筆錢只覆蓋幾多，差額要靠其他資產補。物業同保單本身唔計入上方模擬器嘅可投資資產，避免同一筆錢計兩次；逆按係把「身後先用到嘅資產」提早變成現金流，代價係遺產減少同利息複式滾存。</div>
+
+  <table class="rev-compare">
+    <thead><tr><th>比較</th><th>安老按揭</th><th>保單逆按</th></tr></thead>
+    <tbody>
+      <tr><td>抵押品</td><td>香港住宅物業（一般樓齡50年或以下、沒有出租）</td><td>已清繳保費、無投資成份嘅壽險保單</td></tr>
+      <tr><td>最低年齡</td><td>55歲（未補地價資助房屋60歲）</td><td>55歲</td></tr>
+      <tr><td>年金年期</td><td>10／15／20年或終身</td><td>5／10／15／20年或終身（至保單到期）</td></tr>
+      <tr><td>計算上限</td><td>指定物業價值上限2,500萬</td><td>身故賠償總額上限1,500萬</td></tr>
+      <tr><td>按揭保費</td><td>基本保費為指定物業價值1.96%（第37至109個月分七期）＋每月按總結欠年率1.25%</td><td>基本保費為指定保單價值1%（第1至49個月分五期）＋每月按總結欠年率1%</td></tr>
+      <tr><td>一筆過貸款</td><td>可申請；提取越多，其後每月年金越少，達上限則再無年金</td><td>可申請，上限為年金現值90%；提取越多，其後每月年金越少</td></tr>
+      <tr><td>申請前輔導</td><td>必須經執業律師輔導並取得《輔導證書》</td><td>參與機構初步評估；貸款起始日前完成健康問卷</td></tr>
+      <tr><td>提前清還</td><td colspan="2">可隨時全數清還贖回抵押品，不設罰款；部分還款不獲接受。首六個月冷靜期內終止並全數清還，按揭保費全數退還及豁免（利息及已加借費用仍須清還）。</td></tr>
+    </tbody>
+  </table>
+</section>
+
 <!-- institution layer -->
 <section class="card" id="institutions" style="margin-top:16px" aria-label="香港退休制度層">
-  <h2>香港制度層：四個要識的制度</h2>
+  <h2>香港制度層：六個要識的制度</h2>
   <p class="sub">數字查自官方來源，標明生效日期；制度會改，申請前請到官方頁面再核實。本頁查核日期：2026年12月31日。</p>
   <div class="inst">
     <div class="item">
@@ -435,14 +569,28 @@ details code{background:var(--panel2);border:1px solid var(--line);border-radius
       <p class="src">來源：香港年金有限公司《香港年金計劃》產品小冊子（保證每月年金金額示例表）。
       <a href="https://www.hkmca.hk/chi/files/Product_brochure_C.pdf" target="_blank" rel="noopener">官方小冊子（PDF）</a></p>
     </div>
+    <div class="item">
+      <h3>安老按揭計劃</h3>
+      <div class="big">70歲單人終身，每HK$100萬指定物業價值派HK$2,790–3,070/月</div>
+      <p>由香港按證保險有限公司營運，55歲或以上人士用香港住宅物業抵押借款，仍是業主、可繼續居住，一般終身毋須還款。年金年期10、15、20年或終身，另可申請一筆過貸款。每月年金定額不變，利息同按揭保費滾入總結欠；貸款終止時物業業主或遺產可優先清還贖回，否則出售物業償還，有餘額退還、差額由按證保險公司按保險安排承擔。正式申請前必須經律師輔導。詳見上方逆按試算。</p>
+      <p class="src">來源：香港按證保險有限公司《安老按揭計劃資料冊》2026年3月修訂版（浮息HK$2,790按2026年1月31日最優惠利率減2%計算；定息HK$3,070首30年4%）。
+      <a href="https://www.hkmc.com.hk/files/product_file/1/1509/C_HKMC%20RMP%20Info%20Pack.pdf" target="_blank" rel="noopener">官方資料冊（PDF）</a></p>
+    </div>
+    <div class="item">
+      <h3>保單逆按計劃</h3>
+      <div class="big">65歲男性、身故賠償HK$200萬，終身派HK$3,234–3,498/月</div>
+      <p>同樣由香港按證保險有限公司營運，55歲或以上人士用已完全清繳保費、無投資成份嘅壽險保單抵押借款，年金年期5、10、15、20年或終身至保單到期，另可申請一筆過貸款（上限為年金現值90%）。一般終身毋須還款；貸款終止時身故賠償先償還總結欠，餘額退還遺產，差額由按證保險公司按保險安排承擔。每月年金按個別保單釐定，官方數字只係例子。詳見上方逆按試算。</p>
+      <p class="src">來源：香港按證保險有限公司《保單逆按計劃》2026年3月修訂版小冊子（浮息HK$3,234按2026年1月31日最優惠利率減2.5%計算；定息HK$3,498首25年4%）。
+      <a href="https://www.hkmc.com.hk/files/product_file/31/1514/C_HKMC%20PRMP%20Leaflet.pdf" target="_blank" rel="noopener">官方小冊子（PDF）</a></p>
+    </div>
   </div>
 </section>
 
 <!-- Q&A: first ten -->
 <section class="qa-head" id="qa" aria-label="退休問答目錄">
-  <h2>退休問答：頭十條</h2>
+  <h2>退休問答：十二條</h2>
   <p class="sub">每條先畀結論，再講制度、一個逐月模型計算例子同官方來源。制度數字查核日期：2026年12月31日；金額同限額以官方最新公布為準。計算例子全部用同一組基準假設方便比較：年回報4%、通脹2%、支出按通脹上升，除非另有說明；回報不是保證。</p>
-  <nav class="toc" aria-label="十條退休問答目錄">
+  <nav class="toc" aria-label="十二條退休問答目錄">
     <a href="#q1"><span>01</span>退休要幾多錢先夠？</a>
     <a href="#q2"><span>02</span>強積金幾多歲先拎得，提早拎有咩條件？</a>
     <a href="#q3"><span>03</span>長者生活津貼幾多錢，資產入息限額係幾多？</a>
@@ -453,11 +601,13 @@ details code{background:var(--panel2);border:1px solid var(--line);border-radius
     <a href="#q8"><span>08</span>廣東計劃係咩，移居廣東仲拎唔拎到長生津？</a>
     <a href="#q9"><span>09</span>四十五歲退休要幾多錢？</a>
     <a href="#q10"><span>10</span>退休後每月可以使幾多，先唔會使晒本金？</a>
+    <a href="#q11"><span>11</span>安老按揭每月派幾多，物業值六百萬派幾多？</a>
+    <a href="#q12"><span>12</span>保單逆按係咩，有張二百萬壽險保單每月派幾多？</a>
   </nav>
 </section>
 
 <article class="qa card" id="q1">
-  <div class="qa-num">問答 01 / 10</div>
+  <div class="qa-num">問答 01 / 12</div>
   <h2>退休要幾多錢先夠？</h2>
   <p class="conclusion"><b>結論：</b>冇一個適用所有人嘅數字。65歲退休、活到88歲、回報4%、通脹2%之下，每月使HK$20,000（今日購買力）約需退休時本金HK$444萬；每月使HK$30,000約需HK$666萬。決定答案嘅唔係年薪，係退休年齡、每月支出、壽命同住屋安排四樣。</p>
   <p>正確問法係三條：幾多歲停工、停工後每月使幾多（用今日物價想像，包住屋、飲食、醫療、保險）、要捱到幾多歲。本金就係將退休後每個月嘅支出逐月折現返退休嗰一刻——唔係用「年支出×25」一刀切，因為嗰條法則冇講明壽命、通脹同回報，答案可以差好遠。</p>
@@ -480,7 +630,7 @@ details code{background:var(--panel2);border:1px solid var(--line);border-radius
 </article>
 
 <article class="qa card" id="q2">
-  <div class="qa-num">問答 02 / 10</div>
+  <div class="qa-num">問答 02 / 12</div>
   <h2>強積金幾多歲先拎得，提早拎有咩條件？</h2>
   <p class="conclusion"><b>結論：</b>一般要年滿65歲先拎得。提早提取只有六種法定理由，冇第七種；對提早退休嘅人最重要嘅係60歲「提早退休」——即係45歲停工，強積金一般要到60歲符合提早退休條件先拎得，中間15年靠可動用資產過橋；唔符合條件就要等到65歲。</p>
   <table>
@@ -504,7 +654,7 @@ details code{background:var(--panel2);border:1px solid var(--line);border-radius
 </article>
 
 <article class="qa card" id="q3">
-  <div class="qa-num">問答 03 / 10</div>
+  <div class="qa-num">問答 03 / 12</div>
   <h2>長者生活津貼幾多錢，資產入息限額係幾多？</h2>
   <p class="conclusion"><b>結論：</b>長者生活津貼（長生津）由2026年2月1日起每月HK$4,345，65歲或以上、有經濟需要嘅長者先有，要過入息同資產審查。單身人士資產上限HK$415,000——即係有幾百萬退休資產嘅人一般唔符合資格，佢係安全網，唔係退休計劃嘅一部分。</p>
   <table>
@@ -526,7 +676,7 @@ details code{background:var(--panel2);border:1px solid var(--line);border-radius
 </article>
 
 <article class="qa card" id="q4">
-  <div class="qa-num">問答 04 / 10</div>
+  <div class="qa-num">問答 04 / 12</div>
   <h2>香港年金每月派幾多，一百萬保費派幾多？</h2>
   <p class="conclusion"><b>結論：</b>香港年金計劃官方示例：65歲投保、整付保費HK$100萬，男性保證每月派HK$5,800（派發率6.9%）、女性HK$5,300（6.3%），派到終身。派發率唔係回報率——每月派發入面包含你自己嘅本金，唔可以同存款息率直接比較。</p>
   <table>
@@ -548,7 +698,7 @@ details code{background:var(--panel2);border:1px solid var(--line);border-radius
 </article>
 
 <article class="qa card" id="q5">
-  <div class="qa-num">問答 05 / 10</div>
+  <div class="qa-num">問答 05 / 12</div>
   <h2>每月使三萬退休，要儲幾多本金？</h2>
   <p class="conclusion"><b>結論：</b>65歲退休、每月使HK$30,000（今日購買力）、活到88歲、回報4%、通脹2%，退休時約需本金HK$666萬。活到95歲約需HK$817萬；回報得2%嘅話，活到88歲已經要約HK$827萬。單一數字冇意義，要連假設一齊睇。</p>
   <div class="example">
@@ -570,7 +720,7 @@ details code{background:var(--panel2);border:1px solid var(--line);border-radius
 </article>
 
 <article class="qa card" id="q6">
-  <div class="qa-num">問答 06 / 10</div>
+  <div class="qa-num">問答 06 / 12</div>
   <h2>高齡津貼同長者生活津貼有咩分別，可唔可以同時拎？</h2>
   <p class="conclusion"><b>結論：</b>唔可以同時拎，同一時間只能領取其中一項。長生津金額高好多（每月HK$4,345）但65歲起要過經濟審查；高齡津貼（生果金）每月HK$1,675，70歲起、毋須審查，人人有份。</p>
   <table>
@@ -593,7 +743,7 @@ details code{background:var(--panel2);border:1px solid var(--line);border-radius
 </article>
 
 <article class="qa card" id="q7">
-  <div class="qa-num">問答 07 / 10</div>
+  <div class="qa-num">問答 07 / 12</div>
   <h2>強積金供款上限幾多，月入幾多先供滿？</h2>
   <p class="conclusion"><b>結論：</b>僱主僱員各供有關入息5%，各封頂每月HK$1,500，合共最多HK$3,000。月入HK$30,000已經供滿；月入HK$100,000都係供HK$3,000，即係強積金對高收入人士嘅替代率好低，唔可以靠佢一個退休。</p>
   <table>
@@ -616,7 +766,7 @@ details code{background:var(--panel2);border:1px solid var(--line);border-radius
 </article>
 
 <article class="qa card" id="q8">
-  <div class="qa-num">問答 08 / 10</div>
+  <div class="qa-num">問答 08 / 12</div>
   <h2>廣東計劃係咩，移居廣東仲拎唔拎到長生津？</h2>
   <p class="conclusion"><b>結論：</b>拎到。廣東計劃係公共福利金計劃之下嘅安排，合資格香港居民移居廣東省之後，仍然可以每月領取長者生活津貼（HK$4,345）或高齡津貼（HK$1,675），金額同喺香港領取相同，唔使每年返港。</p>
   <p>主要資格：已成為香港居民最少七年；申請前連續居港最少一年（該年離港不超過90天亦視為符合）；領款期間繼續喺廣東居留，每個付款年度喺廣東居住滿60天便可領取全年津貼；冇同時領取公共福利金其他津貼或綜援；公屋住戶離港前要交回單位或刪除戶籍。長生津申請人仲要符合入息及資產限額（單身每月入息上限HK$10,900、資產上限HK$415,000，同香港領取相同）；高齡津貼70歲或以上、毋須審查。</p>
@@ -630,7 +780,7 @@ details code{background:var(--panel2);border:1px solid var(--line);border-radius
 </article>
 
 <article class="qa card" id="q9">
-  <div class="qa-num">問答 09 / 10</div>
+  <div class="qa-num">問答 09 / 12</div>
   <h2>四十五歲退休要幾多錢？</h2>
   <p class="conclusion"><b>結論：</b>45歲退休、每月使HK$30,000（今日購買力）、活到88歲、回報4%、通脹2%，約需本金HK$1,047萬——比65歲退休嘅HK$666萬多約57%。而且45至65歲第一段橋約HK$595萬，其中45至60歲約HK$467萬必須係可動用資產，強積金要到60歲符合提早退休條件先解鎖。</p>
   <div class="example">
@@ -651,7 +801,7 @@ details code{background:var(--panel2);border:1px solid var(--line);border-radius
 </article>
 
 <article class="qa card" id="q10">
-  <div class="qa-num">問答 10 / 10</div>
+  <div class="qa-num">問答 10 / 12</div>
   <h2>退休後每月可以使幾多，先唔會使晒本金？</h2>
   <p class="conclusion"><b>結論：</b>要先講明捱到幾多歲。65歲有HK$500萬本金、回報4%、通脹2%：活到88歲每月可使約HK$22,500（今日購買力，之後按通脹上升）；要預活到95歲，每月只可以使約HK$18,400。「使唔晒」唔係一個百分比，係本金、壽命、回報、通脹四樣嘅函數。</p>
   <div class="example">
@@ -672,6 +822,50 @@ details code{background:var(--panel2);border:1px solid var(--line);border-radius
 </article>
 
 
+<article class="qa card" id="q11">
+  <div class="qa-num">問答 11 / 12</div>
+  <h2>安老按揭每月派幾多，物業值六百萬派幾多？</h2>
+  <p class="conclusion"><b>結論：</b>70歲單人借款、物業估值HK$600萬、終身年期，浮息計劃每月派HK$16,740，定息計劃每月派HK$18,420。安老按揭係貸款唔係賣樓：你仍是業主、可以繼續住，一般終身毋須還款，但每月年金連利息同按揭保費會滾入總結欠，身後由物業償還，有餘額退還遺產。</p>
+  <table>
+    <thead><tr><th>單人借款（每HK$100萬指定物業價值）</th><th>55歲</th><th>60歲</th><th>70歲</th></tr></thead>
+    <tbody>
+      <tr><td>終身年期 · 浮息</td><td class="num">HK$1,510/月</td><td class="num">HK$1,840/月</td><td class="num">HK$2,790/月</td></tr>
+      <tr><td>終身年期 · 定息</td><td class="num">HK$1,660/月</td><td class="num">HK$2,020/月</td><td class="num">HK$3,070/月</td></tr>
+      <tr><td>10年年期 · 浮息</td><td class="num">HK$2,940/月</td><td class="num">HK$3,400/月</td><td class="num">HK$4,590/月</td></tr>
+      <tr><td>10年年期 · 定息</td><td class="num">HK$3,230/月</td><td class="num">HK$3,740/月</td><td class="num">HK$5,040/月</td></tr>
+    </tbody>
+  </table>
+  <p>資格：55歲或以上（未補地價資助出售房屋業主須60歲或以上）、持有效香港身份證；物業須為香港住宅、一般樓齡50年或以下、沒有出租。最多三位借款人聯名申請，金額以最年輕借款人年齡計算，共同借款每月金額較單人低。正式申請前必須經執業律師輔導並取得《輔導證書》。指定物業價值上限：估值HK$800萬或以下計100%，800萬以上部分計50%，上限HK$2,500萬；轉按物業上限為估值80%。</p>
+  <div class="example">
+    <h3>計算例子</h3>
+    <p>物業HK$600萬，指定物業價值HK$600萬：70歲終身浮息每月HK$2,790×6＝HK$16,740，定息HK$3,070×6＝HK$18,420。物業HK$1,000萬，指定物業價值係HK$800萬＋HK$200萬×50%＝HK$900萬，70歲終身浮息每月HK$2,790×9＝HK$25,110——物業貴咗，派嘅錢唔係按比例增加。費用方面：基本按揭保費為指定物業價值1.96%，每月保費按總結欠年率1.25%計算，連同利息一併滾入結欠；提取一筆過貸款會減少其後每月年金，達上限則再無年金。年金定額不變，按通脹2%計，20年後每月HK$16,740只相當於今日約HK$11,300購買力。</p>
+  </div>
+  <p class="src">來源：香港按證保險有限公司《安老按揭計劃資料冊》2026年3月修訂版（浮息按2026年1月31日最優惠利率減2%計算；定息首30年4%）。查核日期：2026年12月31日；實際金額以參與機構《貸款資料列表》為準，本頁不推薦任何產品。
+  <a href="https://www.hkmc.com.hk/files/product_file/1/1509/C_HKMC%20RMP%20Info%20Pack.pdf" target="_blank" rel="noopener">官方資料冊（PDF）</a></p>
+  <a class="btn secondary qa-btn" href="#reverse">去逆按試算改年齡同物業價值</a>
+</article>
+
+<article class="qa card" id="q12">
+  <div class="qa-num">問答 12 / 12</div>
+  <h2>保單逆按係咩，有張二百萬壽險保單每月派幾多？</h2>
+  <p class="conclusion"><b>結論：</b>官方例子：65歲男性、壽險保單身故賠償HK$200萬、終身年期，浮息計劃每月派HK$3,234，定息計劃每月派HK$3,498。保單逆按係用已清繳保費嘅壽險保單做抵押借錢，身故賠償會先用嚟償還貸款總結欠，有餘額先退還遺產——即係把留畀家人嘅保障，提早換成自己嘅退休現金流。</p>
+  <table>
+    <thead><tr><th>官方例子（65歲男性，身故賠償HK$200萬）</th><th>5年</th><th>10年</th><th>15年</th><th>20年</th><th>終身</th></tr></thead>
+    <tbody>
+      <tr><td>浮息計劃</td><td class="num">HK$7,786</td><td class="num">HK$5,088</td><td class="num">HK$3,986</td><td class="num">HK$3,516</td><td class="num">HK$3,234</td></tr>
+      <tr><td>定息計劃</td><td class="num">HK$8,984</td><td class="num">HK$5,750</td><td class="num">HK$4,426</td><td class="num">HK$3,852</td><td class="num">HK$3,498</td></tr>
+    </tbody>
+  </table>
+  <p>資格：55歲或以上、持有效香港身份證；保單須由借款人同時作為持有人及受保人、由獲授權香港人壽保險公司發出、以港元或美元計算、無投資成份、已完全清繳保費、可作抵押且無更改受益人限制，受益人須為借款人本人或其遺產代理人。每宗貸款只接受一份保單，所有保單合計可用作計算年金嘅身故賠償總額上限HK$1,500萬。每月年金按個別保單釐定，年度審核後金額一般維持不變或增加。</p>
+  <div class="example">
+    <h3>計算例子</h3>
+    <p>身故賠償HK$500萬、按官方例子比例推算，65歲終身浮息每月約HK$3,234×2.5＝HK$8,085——只係比例估算，實際金額按年齡、性別同保單條款個別釐定。費用：基本按揭保費為指定保單價值1%，每月保費按總結欠年率1%計算，連利息滾入結欠。一筆過貸款上限為年金現值90%，提取越多其後每月年金越少。決定前要同家人講清楚：原本留畀受益人嘅身故賠償，會先償還逆按貸款，家人收到嘅係餘額，唔再係全額。</p>
+  </div>
+  <p class="src">來源：香港按證保險有限公司《保單逆按計劃》2026年3月修訂版小冊子（浮息按2026年1月31日最優惠利率減2.5%計算；定息首25年4%）。查核日期：2026年12月31日；實際金額以參與機構《貸款資料列表》為準，本頁不推薦任何產品。
+  <a href="https://www.hkmc.com.hk/files/product_file/31/1514/C_HKMC%20PRMP%20Leaflet.pdf" target="_blank" rel="noopener">官方小冊子（PDF）</a></p>
+  <a class="btn secondary qa-btn" href="#reverse">去逆按試算改保單價值</a>
+</article>
+
 <details open>
   <summary>假設與公式（怎樣算出來的）</summary>
   <div class="body">
@@ -682,7 +876,8 @@ details code{background:var(--panel2);border:1px solid var(--line);border-radius
       <li><b>強積金鎖定：</b>退休年齡達60歲或以上，假設以「提早退休」理由在退休時解鎖；60歲前退休，假設到60歲時仍符合提早退休條件（已終止所有受僱及自僱並作法定聲明）並在60歲解鎖，60歲前支出只能由可動用資產支付。如不符合該條件或選擇不以該理由提取，一般提取年齡為65歲，流動性橋會更長。</li>
       <li><b>所需本金</b>＝退休至預期壽命每月淨支出，按回報假設折現回退休那一刻的現值（<code>Σ 支出_t / (1+回報)^t</code>）。<b>缺口</b>＝所需本金 − 退休時總資產。</li>
       <li><b>長壽橋第一段</b>＝退休至65歲支出的現值。<b>第二段</b>＝65歲時買年金所需的保費（65歲時年支出 ÷ 年金派發率假設），再按回報折現回退休年齡。派發率預設6.6%，取官方示例65歲男6.9%與女6.3%之間，可自行修改；這不是報價，實際派發率按投保年齡、性別及當時條款釐定。</li>
-      <li><b>未計入的東西：</b>稅務、醫療及長期護理開支、自住物業、遺產安排、配偶及家庭供款、回報波動（模型用固定回報，現實有升有跌，次序風險會令結果更差）。津貼金額及制度規則以官方最新公布為準。</li>
+      <li><b>逆按試算：</b>安老按揭每月年金按香港按證保險有限公司2026年3月逐歲表（單人借款、每HK$100萬指定物業價值）計算，指定物業價值按官方上限公式（800萬以下100%、以上部分50%、上限2,500萬；轉按80%）。保單逆按官方只公布65歲男性、身故賠償200萬例子，試算按指定保單價值比例推算，實際按個別保單釐定。結欠推算逐月滾存：年金＋利息（你輸入的利率假設）＋每月按揭保費（安老按揭年率1.25%、保單逆按1%）＋基本保費分期（安老按揭指定價值1.96%分七期、保單逆按指定價值1%分五期）；未計一筆過貸款、輔導費、法律費用同物業／保單價值變動。逆按年金不計入上方主模型，避免物業／保單與可投資資產重複計算。</li>
+      <li><b>未計入的東西：</b>稅務、醫療及長期護理開支、自住物業價值變動、遺產安排、配偶及家庭供款、回報波動（模型用固定回報，現實有升有跌，次序風險會令結果更差）。津貼金額及制度規則以官方最新公布為準。</li>
     </ul>
   </div>
 </details>
@@ -696,7 +891,7 @@ details code{background:var(--panel2);border:1px solid var(--line);border-radius
 <footer class="foot">
   <p><b>重要聲明：</b>本頁是教育及模擬原型，所有結果只按你輸入的假設推算，不構成投資、保險或財務建議，不推薦任何個別產品，亦不保證任何回報。退休決定涉及稅務、醫療、家庭及個人情況，作出重大決定前應諮詢合資格專業人士。</p>
   <p>私隱：全部計算在你的瀏覽器內進行，本頁不收集、不上載、不儲存你輸入的任何數字，重新整理頁面即回復示例預設。</p>
-  <p>制度數字查核日期：2026年12月31日。來源：社會福利署、積金局、香港年金有限公司（連結見上方制度層）。</p>
+  <p>制度數字查核日期：2026年12月31日。來源：社會福利署、積金局、香港年金有限公司、香港按證保險有限公司（連結見上方制度層及逆按試算）。</p>
 </footer>
 
 </div>
@@ -939,6 +1134,7 @@ function render(){
   renderChart(p,a);
   renderBridge(p,a);
   renderSens(p,a);
+  renderReverse(p);
 
   lastSummary="【香港退休缺口模擬】"+Math.round(p.age)+"歲，資產"+fmt(p.assets)+"，每月供款"+fmtFull(p.contrib)+
     "，強積金"+fmt(p.mpf)+"；目標"+Math.round(p.retire)+"歲工作可選，退休每月支出"+fmtFull(p.spend)+"（今日購買力），壽命"+Math.round(p.life)+
@@ -1040,11 +1236,12 @@ function renderSens(p,a){
 
 $("copyBtn").addEventListener("click",function(){
   function done(){$("copyMsg").textContent="已複製，可以貼給家人或自己記錄。";}
+  var fullSummary=lastSummary+revSummary;
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(lastSummary).then(done,function(){$("copyMsg").textContent=lastSummary;});
+    navigator.clipboard.writeText(fullSummary).then(done,function(){$("copyMsg").textContent=fullSummary;});
   }else{
-    var ta=document.createElement("textarea");ta.value=lastSummary;document.body.appendChild(ta);
-    ta.select();try{document.execCommand("copy");done();}catch(e){$("copyMsg").textContent=lastSummary;}
+    var ta=document.createElement("textarea");ta.value=fullSummary;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");done();}catch(e){$("copyMsg").textContent=fullSummary;}
     document.body.removeChild(ta);
   }
 });
@@ -1068,6 +1265,117 @@ document.querySelectorAll("[data-prefill]").forEach(function(btn){
     note.textContent="已預填問答例子："+(btn.getAttribute("data-prefill-label")||"")+"。數字已填入下方「你的數字」，可自由修改。";
     note.style.display="block";
     document.getElementById("simulator").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+});
+
+/* ---------- reverse mortgage (安老按揭 + 保單逆按) ----------
+   安老按揭: official per-age table, single borrower, per HK$1m designated
+   property value, Mar 2026 (floating at prime-2% as at 31 Jan 2026;
+   fixed 4% first 30 years). Columns: [10y, 15y, 20y, life, max lump sum].
+   保單逆按: official example only (65M, HK$2m death benefit, Mar 2026
+   leaflet); scaled linearly by designated policy value, labelled as such. */
+var RMP_FLOAT={55:[2940,2200,1880,1510,244750],56:[3030,2300,1930,1560,253200],57:[3120,2390,2020,1650,261970],58:[3220,2480,2070,1700,270920],59:[3310,2530,2110,1740,280020],60:[3400,2570,2200,1840,289460],61:[3540,2630,2270,1910,295980],62:[3640,2730,2320,2000,305810],63:[3730,2820,2360,2090,315970],64:[3820,2910,2450,2180,326280],65:[4000,3000,2540,2270,336930],66:[4050,3060,2610,2340,344080],67:[4230,3150,2700,2430,355100],68:[4320,3240,2790,2520,366440],69:[4410,3330,2880,2700,378100],70:[4590,3420,2970,2790,389930],71:[4680,3600,3060,2970,402080],72:[4860,3690,3240,3060,414550],73:[4950,3780,3330,3240,427030],74:[5130,3870,3510,3420,439990],75:[5220,4050,3690,3600,453110],76:[5340,4090,3820,3730,461210],77:[5450,4220,3960,3870,469330],78:[5480,4350,4080,4000,477160],79:[5590,4470,4300,4210,484980],80:[5690,4670,4500,4420,492660],81:[5860,4840,4760,4670,506120],82:[6030,5180,5100,5010,519740],83:[6200,5440,5350,5270,533200],84:[6460,5780,5690,5610,546970],85:[6710,6200,6120,6030,560740]};
+var RMP_FIXED={55:[3230,2420,2070,1660,269220],56:[3330,2530,2120,1710,278520],57:[3440,2630,2200,1820,288170],58:[3540,2730,2270,1860,298000],59:[3640,2770,2320,1920,308020],60:[3740,2830,2420,2020,318410],61:[3900,2900,2500,2100,325570],62:[4000,3000,2540,2200,336390],63:[4100,3100,2600,2300,347560],64:[4200,3200,2700,2400,358910],65:[4400,3300,2800,2500,370620],66:[4450,3360,2870,2570,378490],67:[4650,3460,2970,2670,390600],68:[4750,3560,3060,2770,403080],69:[4850,3660,3160,2970,415910],70:[5040,3760,3260,3070,428920],71:[5140,3860,3360,3260,442280],72:[5340,3960,3560,3360,456010],73:[5440,4060,3660,3560,469720],74:[5640,4160,3860,3760,483980],75:[5740,4260,3960,3960,498420],76:[5860,4490,4100,4100,507110],77:[5950,4620,4230,4230,514100],78:[6060,4740,4350,4400,520490],79:[6070,4850,4570,4570,527450],80:[6170,5060,4780,4780,533900],81:[6320,5220,5040,5040,546350],82:[6480,5570,5380,5380,559150],83:[6630,5820,5640,5640,571140],84:[6880,6160,5980,5980,583660],85:[7130,6590,6400,6400,596200]};
+var POL_EXAMPLE={float:{"5":7786,"10":5088,"15":3986,"20":3516,life:3234},
+                 fixed:{"5":8984,"10":5750,"15":4426,"20":3852,life:3498}};
+var rev={propAge:70,propValue:6000000,propTerm:"life",propPlan:"float",propRate:4,propRefi:false,
+         polValue:2000000,polTerm:"life",polPlan:"float",polRate:4};
+var revSummary="";
+function designatedValue(v,refi){
+  var d=v<=8000000?v:8000000+(v-8000000)*0.5;
+  d=Math.min(d,25000000);
+  if(refi)d=Math.min(d,v*0.8);
+  return d;
+}
+/* projected loan balance at horizonAge: payouts + compound interest +
+   monthly mortgage premium on balance + basic premium instalments.
+   Lump-sum drawdown and legal/counselling fees excluded. */
+function revBalance(monthly,startAge,term,horizonAge,ratePct,monthlyPremPct,basicInstalments){
+  var months=Math.max(0,Math.round((horizonAge-startAge)*12));
+  var payMonths=term==="life"?months:Math.min(months,parseInt(term,10)*12);
+  var bal=0,paid=0,carry=(ratePct+monthlyPremPct)/100/12;
+  for(var m=1;m<=months;m++){
+    bal*=(1+carry);
+    if(m<=payMonths){bal+=monthly;paid+=monthly;}
+    if(basicInstalments[m])bal+=basicInstalments[m];
+  }
+  return {balance:bal,paid:paid,months:months};
+}
+function coverageText(p,monthly,startAge,horizonAge){
+  /* spend input is in today's purchasing power, so deflate the fixed
+     nominal payout back to today before comparing */
+  var realAtStart=monthly/Math.pow(1+p.infl,Math.max(0,startAge-p.age));
+  var realAtHorizon=monthly/Math.pow(1+p.infl,Math.max(0,horizonAge-p.age));
+  return "折算今日購買力約"+fmtFull(realAtStart)+"/月，約覆蓋每月支出輸入（"+fmtFull(p.spend)+"，今日購買力）嘅"+
+    Math.round(realAtStart/p.spend*100)+"%；年金定額不變，按通脹"+(p.infl*100).toFixed(1)+"%計，到"+Math.round(horizonAge)+
+    "歲購買力降至約"+fmtFull(realAtHorizon)+"，只覆蓋約"+Math.round(realAtHorizon/p.spend*100)+"%。";
+}
+function revRow(label,val){return "<div><dt>"+label+"</dt><dd class=\"num\">"+val+"</dd></div>";}
+function renderReverse(p){
+  var horizon=Math.max(p.life,rev.propAge+5,70);
+  /* --- 安老按揭 --- */
+  var age=Math.min(85,Math.max(55,Math.round(rev.propAge)));
+  var table=(rev.propPlan==="fixed"?RMP_FIXED:RMP_FLOAT)[age];
+  var termIdx={"10":0,"15":1,"20":2,life:3}[rev.propTerm];
+  var desig=designatedValue(rev.propValue,rev.propRefi);
+  var propMonthly=table[termIdx]*desig/1000000;
+  var basic={};[37,49,61,73,85,97,109].forEach(function(m){basic[m]=desig*0.0028;});
+  var prop=revBalance(propMonthly,age,rev.propTerm,horizon,rev.propRate,1.25,basic);
+  var equity=rev.propValue-prop.balance;
+  $("revPropMonthly").textContent=fmtFull(propMonthly)+"/月";
+  $("revPropNote").textContent=age+"歲單人借款、"+(rev.propTerm==="life"?"終身":rev.propTerm+"年")+"年期、"+
+    (rev.propPlan==="fixed"?"定息":"浮息")+"計劃：官方表每HK$100萬指定物業價值派"+fmtFull(table[termIdx])+"，×指定物業價值"+fmt(desig)+"。";
+  $("revPropRows").innerHTML=
+    revRow("指定物業價值",fmt(desig)+(rev.propRefi?"（轉按上限80%）":""))+
+    revRow("每年年金",fmtFull(propMonthly*12))+
+    revRow("起始日最高一筆過貸款",fmt(table[4]*desig/1000000)+"（提取會減少其後年金）")+
+    revRow("累計領取至"+Math.round(horizon)+"歲",fmt(prop.paid))+
+    revRow("推算總結欠（"+Math.round(horizon)+"歲）",fmt(prop.balance))+
+    revRow("物業價值不變下剩餘權益",equity>=0?fmt(equity):"結欠超出物業價值"+fmt(-equity)+"，差額按保險安排由按證保險公司承擔")+
+    revRow("支出覆蓋",coverageText(p,propMonthly,age,horizon));
+  /* --- 保單逆按 --- */
+  var polMonthly=POL_EXAMPLE[rev.polPlan][rev.polTerm]*rev.polValue/2000000;
+  var polHorizon=Math.max(p.life,70);
+  var basicPol={};[1,13,25,37,49].forEach(function(m){basicPol[m]=rev.polValue*0.002;});
+  var pol=revBalance(polMonthly,65,rev.polTerm,polHorizon,rev.polRate,1,basicPol);
+  var residual=rev.polValue-pol.balance;
+  $("revPolMonthly").textContent="約"+fmtFull(polMonthly)+"/月";
+  $("revPolNote").textContent="官方例子65歲男性、身故賠償HK$200萬、"+(rev.polTerm==="life"?"終身":rev.polTerm+"年")+"年期、"+
+    (rev.polPlan==="fixed"?"定息":"浮息")+"計劃派"+fmtFull(POL_EXAMPLE[rev.polPlan][rev.polTerm])+"，按指定保單價值"+fmt(rev.polValue)+"比例推算；實際按個別保單釐定。";
+  $("revPolRows").innerHTML=
+    revRow("每年年金","約"+fmtFull(polMonthly*12))+
+    revRow("累計領取至"+Math.round(polHorizon)+"歲（假設65歲開始）",fmt(pol.paid))+
+    revRow("推算總結欠（"+Math.round(polHorizon)+"歲）",fmt(pol.balance))+
+    revRow("身故賠償償還結欠後餘額",residual>=0?fmt(residual)+"（退還遺產）":"結欠超出賠償"+fmt(-residual)+"，差額按保險安排由按證保險公司承擔")+
+    revRow("支出覆蓋",coverageText(p,polMonthly,65,polHorizon));
+  revSummary="\n【逆按試算】安老按揭："+age+"歲、物業"+fmt(rev.propValue)+"（指定價值"+fmt(desig)+"）、"+
+    (rev.propTerm==="life"?"終身":rev.propTerm+"年")+"、"+(rev.propPlan==="fixed"?"定息":"浮息")+"，每月年金"+fmtFull(propMonthly)+
+    "，推算"+Math.round(horizon)+"歲總結欠"+fmt(prop.balance)+"。保單逆按：指定保單價值"+fmt(rev.polValue)+"、"+
+    (rev.polTerm==="life"?"終身":rev.polTerm+"年")+"、"+(rev.polPlan==="fixed"?"定息":"浮息")+"，按官方65歲男性例子比例推算每月約"+fmtFull(polMonthly)+
+    "，推算"+Math.round(polHorizon)+"歲總結欠"+fmt(pol.balance)+"。逆按係貸款，年金定額不變，實際金額以參與機構資料列表為準。";
+}
+function bindRevNumber(id,rgId,key,min,max){
+  var num=$(id),rg=$(rgId);
+  num.addEventListener("input",function(){var v=parseFloat(num.value);
+    if(isFinite(v)){rev[key]=v;if(rg)rg.value=Math.min(Math.max(v,parseFloat(rg.min)),parseFloat(rg.max));render();}});
+  num.addEventListener("change",function(){var v=parseFloat(num.value);
+    if(!isFinite(v))v=rev[key];v=Math.min(Math.max(v,min),max);rev[key]=v;num.value=v;
+    if(rg)rg.value=Math.min(Math.max(v,parseFloat(rg.min)),parseFloat(rg.max));render();});
+  if(rg)rg.addEventListener("input",function(){rev[key]=parseFloat(rg.value);num.value=rg.value;render();});
+}
+bindRevNumber("revPropAge","revPropAgeRg","propAge",55,85);
+bindRevNumber("revPropValue","revPropValueRg","propValue",500000,50000000);
+bindRevNumber("revPropRate",null,"propRate",0,10);
+bindRevNumber("revPolValue","revPolValueRg","polValue",100000,15000000);
+bindRevNumber("revPolRate",null,"polRate",0,10);
+$("revPropRefi").addEventListener("change",function(e){rev.propRefi=e.target.checked;render();});
+document.querySelectorAll("[data-rev]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var key=btn.getAttribute("data-rev");
+    rev[key]=btn.getAttribute("data-val");
+    document.querySelectorAll("[data-rev=\""+key+"\"]").forEach(function(b){
+      b.setAttribute("aria-pressed",b===btn?"true":"false");});
+    render();
   });
 });
 
