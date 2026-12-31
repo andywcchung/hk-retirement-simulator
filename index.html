@@ -1,0 +1,1065 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>香港退休缺口模擬器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* ===== Design system (UI UX Pro Max principles, no external code) =====
+   Tokens: one spacing scale, one type scale, semantic colour only.
+   ok = 達標 · bad = 缺口/斷層 · warn = 長壽/通脹風險 · accent = 主行動/重點 */
+:root{
+  --bg:#edf1ef; --panel:#ffffff; --panel2:#f3f7f5; --ink:#15211d; --muted:#55665e;
+  --line:#d6e0da;
+  --accent:#0b5d52; --accent-strong:#084a41; --accent-soft:#e1eee9; --on-accent:#ffffff;
+  --ok:#14713f; --ok-bg:#e5f3ea;
+  --warn:#96590a; --warn-bg:#fbf0da;
+  --bad:#b03327; --bad-bg:#faeae7;
+  --chart:#0e7a6a; --chart2:#b96f0e;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
+  --r-sm:10px; --r:16px; --r-lg:20px;
+  --shadow:0 1px 2px rgba(16,40,35,.06),0 10px 28px rgba(16,40,35,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0c1412;--panel:#16211e;--panel2:#1b2925;--ink:#e9f1ee;--muted:#9db3ac;
+  --line:#2a3b36;--accent:#3ec9ae;--accent-strong:#3ec9ae;--accent-soft:#17332c;--on-accent:#06231d;
+  --ok:#6fd69a;--ok-bg:#14301f;--warn:#e8a94e;--warn-bg:#2c2313;--bad:#f08a7d;--bad-bg:#331c19;
+  --chart:#3ec9ae;--chart2:#e8a94e;--shadow:none}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans TC",-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;
+  font-size:16px;line-height:1.6;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.wrap{max-width:1160px;margin:0 auto;padding:var(--s5) var(--s4) var(--s7)}
+h1,h2,h3{line-height:1.3;margin:0;font-weight:900}
+.num{font-variant-numeric:tabular-nums}
+a{color:var(--accent);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px;border-radius:6px}
+section[id],article[id]{scroll-margin-top:var(--s4)}
+
+/* ===== Buttons: one primary action, everything else secondary ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);
+  border:1.5px solid transparent;background:var(--accent);color:var(--on-accent);
+  font:inherit;font-weight:900;border-radius:12px;padding:13px 24px;cursor:pointer;
+  min-height:52px;font-size:1rem;text-decoration:none}
+.btn:hover{background:var(--accent-strong)}
+.btn.secondary{background:var(--panel);color:var(--accent);border-color:var(--accent)}
+.btn.secondary:hover{background:var(--accent-soft)}
+
+/* ===== Compact header: context only, conclusion follows immediately ===== */
+.hero{padding:var(--s2) 0 var(--s4)}
+.hero h1{font-size:clamp(1.55rem,4.5vw,2.2rem)}
+.hero .lede{margin:var(--s2) 0 0;color:var(--muted);max-width:48em}
+.badges{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+.badge{display:inline-flex;align-items:center;gap:6px;background:var(--panel);
+  border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.84rem}
+.badge b{color:var(--accent)}
+
+/* ===== Verdict: conclusion first, three primary numbers ===== */
+.verdict{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:var(--s5);box-shadow:var(--shadow)}
+.status-pill{display:inline-flex;align-items:center;gap:7px;border-radius:999px;
+  padding:5px 14px;font-size:.86rem;font-weight:900}
+.status-pill::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.verdict[data-state="ok"] .status-pill{background:var(--ok-bg);color:var(--ok)}
+.verdict[data-state="warn"] .status-pill{background:var(--warn-bg);color:var(--warn)}
+.verdict[data-state="bad"] .status-pill{background:var(--bad-bg);color:var(--bad)}
+.v-main{font-size:clamp(1.45rem,4.6vw,2.1rem);font-weight:900;line-height:1.3;margin-top:var(--s3)}
+.v-sub{color:var(--muted);margin-top:var(--s1);max-width:52em}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3);margin-top:var(--s5)}
+.kpi{background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);padding:var(--s4)}
+.kpi .k-label{font-size:.85rem;font-weight:700;color:var(--muted)}
+.kpi .k-val{font-size:clamp(1.6rem,4.6vw,2.15rem);font-weight:900;line-height:1.25;margin-top:2px}
+.kpi .k-note{font-size:.82rem;color:var(--muted);line-height:1.5;margin-top:2px}
+.verdict[data-state="ok"] #kGap{color:var(--ok)}
+.verdict[data-state="warn"] #kGap{color:var(--warn)}
+.verdict[data-state="bad"] #kGap{color:var(--bad)}
+.kpi-secondary{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s6);margin-top:var(--s4);
+  padding-top:var(--s4);border-top:1px solid var(--line);font-size:.95rem}
+.kpi-secondary .ks-label{color:var(--muted);font-size:.85rem;font-weight:700;margin-right:var(--s2)}
+.kpi-secondary .ks-val{font-weight:900;font-size:1.08rem}
+.kpi-secondary .ks-note{color:var(--muted);font-size:.84rem;margin-left:var(--s2)}
+.levers{margin-top:var(--s4);background:var(--accent-soft);border-radius:var(--r);
+  padding:var(--s3) var(--s4);font-size:.96rem}
+.levers b{color:var(--accent)}
+.verdict-actions{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s5)}
+.verdict-actions .btn{flex:1 1 240px}
+
+/* ===== Section nav (wraps, never scrolls sideways) ===== */
+.section-nav{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s4)}
+.section-nav a{display:inline-flex;align-items:center;gap:7px;min-height:44px;
+  background:var(--panel);border:1px solid var(--line);border-radius:999px;
+  padding:8px 16px;color:var(--ink);text-decoration:none;font-weight:700;font-size:.92rem}
+.section-nav a:hover{border-color:var(--accent);color:var(--accent)}
+.section-nav .n{display:inline-flex;align-items:center;justify-content:center;
+  width:22px;height:22px;border-radius:50%;background:var(--accent-soft);
+  color:var(--accent);font-size:.8rem;font-weight:900}
+
+/* ===== Layout & cards ===== */
+.grid{display:grid;grid-template-columns:400px 1fr;gap:var(--s4);margin-top:var(--s4);align-items:start}
+.stack{display:flex;flex-direction:column;gap:var(--s4);min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);
+  padding:var(--s5);box-shadow:var(--shadow)}
+.card h2{font-size:1.28rem}
+.card .sub{color:var(--muted);font-size:.9rem;margin:var(--s1) 0 0}
+
+/* ===== Inputs: three groups, one field pattern ===== */
+.presets-label{font-size:.85rem;font-weight:700;color:var(--muted);margin-top:var(--s4)}
+.presets{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s2)}
+.preset{border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+  border-radius:999px;padding:10px 16px;font:inherit;font-size:.9rem;font-weight:700;
+  cursor:pointer;min-height:44px}
+.preset:hover{border-color:var(--accent);color:var(--accent)}
+.preset[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.fgroup{margin-top:var(--s5)}
+.fgroup-head{display:flex;gap:var(--s3);align-items:flex-start;
+  padding-bottom:var(--s2);border-bottom:2px solid var(--accent-soft)}
+.fgroup-head .g-num{flex:none;display:inline-flex;align-items:center;justify-content:center;
+  width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--on-accent);
+  font-weight:900;font-size:.92rem;margin-top:1px}
+.fgroup-head h3{font-size:1.05rem}
+.fgroup-head p{margin:0;color:var(--muted);font-size:.84rem}
+.field{padding:var(--s3) 0;border-bottom:1px dashed var(--line)}
+.field:last-child{border-bottom:none;padding-bottom:var(--s1)}
+.field label{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);
+  font-weight:700;font-size:.96rem}
+.field .hint{color:var(--muted);font-size:.82rem;font-weight:400;margin-top:2px}
+.field .val{display:flex;align-items:center;gap:6px;white-space:nowrap;flex:none}
+.field .val .unit{color:var(--muted);font-size:.82rem;font-weight:400;min-width:2.6em}
+.field input[type=number]{width:122px;font:inherit;font-weight:900;font-size:1.06rem;
+  text-align:right;color:var(--accent);background:var(--panel2);
+  border:1.5px solid var(--line);border-radius:var(--r-sm);padding:9px 11px;min-height:48px}
+.field input[type=number]:focus{border-color:var(--accent);outline:none;
+  box-shadow:0 0 0 3px var(--accent-soft)}
+.field input[type=range]{width:100%;accent-color:var(--accent);height:44px;margin:0;cursor:pointer}
+.toggle{display:flex;gap:var(--s3);align-items:flex-start;cursor:pointer;
+  background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);
+  padding:var(--s4);margin-top:var(--s4);min-height:44px}
+.toggle input{width:24px;height:24px;margin-top:2px;accent-color:var(--accent);flex:none;cursor:pointer}
+.toggle .t-label{font-weight:700;font-size:.96rem}
+.toggle .t-hint{color:var(--muted);font-size:.83rem}
+
+/* ===== Chart ===== */
+.chart-box{margin-top:var(--s3)}
+svg.chart{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5);font-size:.86rem;
+  color:var(--muted);margin-top:var(--s2)}
+.legend .sw{display:inline-block;width:24px;height:4px;border-radius:2px;
+  vertical-align:middle;margin-right:7px}
+.chart-note{font-size:.9rem;color:var(--muted);margin:var(--s3) 0 0}
+.chart-note b{color:var(--ink)}
+
+/* ===== Longevity bridge ===== */
+.bridge{display:grid;grid-template-columns:1fr auto 1fr;gap:var(--s3);
+  align-items:stretch;margin-top:var(--s4)}
+.seg{border:1px solid var(--line);border-radius:var(--r);padding:var(--s4);background:var(--panel2)}
+.seg.tail{background:var(--warn-bg);border-color:transparent}
+.seg .s-age{font-size:.84rem;font-weight:900;color:var(--accent)}
+.seg.tail .s-age{color:var(--warn)}
+.seg .s-title{font-weight:900;font-size:1.02rem;margin:2px 0 var(--s2)}
+.seg .s-amt{font-size:1.65rem;font-weight:900;line-height:1.25}
+.seg .s-desc{font-size:.87rem;color:var(--muted);margin-top:var(--s2)}
+.plus{align-self:center;font-size:1.5rem;font-weight:900;color:var(--muted)}
+.bridge-bar{display:flex;height:16px;border-radius:999px;overflow:hidden;
+  background:var(--panel2);margin-top:var(--s4)}
+.bridge-bar .bb-a{background:var(--chart)}
+.bridge-bar .bb-b{background:var(--chart2)}
+.bridge-bar-labels{display:flex;justify-content:space-between;gap:var(--s3);
+  font-size:.84rem;color:var(--muted);margin-top:6px}
+.bridge-bar-labels b{color:var(--ink)}
+.bridge-total{margin-top:var(--s4);display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5);
+  align-items:baseline;border-top:1px solid var(--line);padding-top:var(--s4)}
+.bridge-total .bt-label{color:var(--muted);font-size:.9rem;font-weight:700}
+.bridge-total .bt-amt{font-size:1.6rem;font-weight:900}
+.bridge-total .bt-cmp{color:var(--muted);font-size:.93rem}
+.callout{border-radius:var(--r);padding:var(--s3) var(--s4);font-size:.91rem;margin-top:var(--s3)}
+.callout.warn{background:var(--warn-bg)}
+.callout.bad{background:var(--bad-bg)}
+.callout.good{background:var(--ok-bg)}
+
+/* ===== Tables (sensitivity + Q&A examples share one pattern) ===== */
+table{width:100%;border-collapse:collapse;margin-top:var(--s3);font-size:.94rem}
+th,td{padding:11px 8px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-size:.84rem;font-weight:700}
+tr.base td{font-weight:900;background:var(--accent-soft)}
+td .neg{color:var(--bad);font-weight:900}
+td .pos{color:var(--ok);font-weight:900}
+
+/* ===== Institution layer ===== */
+.inst{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s3);margin-top:var(--s4)}
+.inst .item{border:1px solid var(--line);border-radius:var(--r);padding:var(--s4);background:var(--panel2)}
+.inst h3{font-size:1.05rem}
+.inst .big{font-size:1.28rem;font-weight:900;color:var(--accent);margin:var(--s1) 0 2px;line-height:1.35}
+.inst p{margin:var(--s2) 0 0;font-size:.9rem;color:var(--muted)}
+.inst .src{font-size:.8rem;margin-top:var(--s3);padding-top:var(--s3);border-top:1px dashed var(--line)}
+.src a{font-weight:700}
+
+/* ===== Q&A ===== */
+.qa-head{margin-top:var(--s7)}
+.qa-head h2{font-size:clamp(1.5rem,4vw,2rem)}
+.qa-head .sub{color:var(--muted);max-width:52em;margin:var(--s2) 0 0}
+.toc{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:var(--s4)}
+.toc a{display:flex;gap:var(--s3);align-items:center;background:var(--panel);
+  border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4);
+  text-decoration:none;color:var(--ink);font-weight:700;box-shadow:var(--shadow);min-height:56px}
+.toc a:hover{border-color:var(--accent);color:var(--accent)}
+.toc a span{flex:none;display:inline-flex;align-items:center;justify-content:center;
+  width:34px;height:34px;border-radius:50%;background:var(--accent-soft);
+  color:var(--accent);font-weight:900;font-variant-numeric:tabular-nums}
+.qa{margin-top:var(--s4)}
+.qa-num{display:inline-block;background:var(--accent-soft);color:var(--accent);
+  border-radius:999px;padding:3px 12px;font-weight:900;font-size:.82rem}
+.qa h2{font-size:clamp(1.3rem,3.6vw,1.65rem);margin:var(--s3) 0}
+.qa p{margin:var(--s3) 0}
+.conclusion{background:var(--accent-soft);border-radius:var(--r);
+  padding:var(--s4);font-size:1.02rem;margin:0}
+.conclusion b{color:var(--accent)}
+.example{border:1px solid var(--line);border-radius:var(--r);
+  padding:var(--s2) var(--s4) var(--s4);margin:var(--s4) 0;background:var(--panel2)}
+.example h3{font-size:1.02rem;margin:var(--s3) 0 2px}
+.qa .src{font-size:.83rem;color:var(--muted)}
+.qa-btn{margin-top:var(--s2)}
+.prefill-note{display:none;margin-bottom:var(--s3);background:var(--warn-bg);
+  border-radius:var(--r);padding:var(--s3) var(--s4);font-size:.93rem;font-weight:700}
+
+/* ===== Assumptions / actions / footer ===== */
+details{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel);
+  margin-top:var(--s4);box-shadow:var(--shadow)}
+summary{cursor:pointer;font-weight:900;padding:var(--s4) var(--s5);min-height:52px;
+  display:flex;align-items:center;font-size:1.08rem}
+details .body{padding:0 var(--s5) var(--s5);font-size:.93rem;color:var(--muted)}
+details .body li{margin:var(--s2) 0}
+details code{background:var(--panel2);border:1px solid var(--line);border-radius:6px;
+  padding:1px 7px;font-size:.86em;color:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s4)}
+.actions .btn{flex:1 1 220px}
+#copyMsg{color:var(--ok);font-weight:700;min-height:1.4em;margin:var(--s2) 0 0}
+.foot{margin-top:var(--s6);color:var(--muted);font-size:.85rem;
+  border-top:1px solid var(--line);padding-top:var(--s4)}
+.foot p{margin:var(--s2) 0}
+
+/* ===== Mobile: conclusion → inputs → detail, no sideways scroll ===== */
+@media(max-width:900px){
+  .grid{grid-template-columns:1fr}
+  .inst{grid-template-columns:1fr}
+  .toc{grid-template-columns:1fr}
+  .bridge{grid-template-columns:1fr}
+  .plus{justify-self:center;transform:rotate(90deg);margin:-6px 0}
+  .card,.verdict{padding:var(--s4)}
+  .qa table{font-size:.87rem}
+  th,td{padding:9px 5px}
+}
+@media(max-width:620px){
+  .wrap{padding:var(--s4) var(--s3) var(--s6)}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi:first-child{grid-column:1/-1}
+  .kpi .k-val{font-size:1.38rem;white-space:nowrap}
+  .kpi:first-child .k-val{font-size:2rem}
+  .field input[type=number]{width:108px}
+  .verdict-actions .btn,.actions .btn{flex-basis:100%}
+  .kpi-secondary{gap:var(--s3) var(--s5)}
+  .badge{font-size:.8rem;padding:4px 10px}
+}
+@media print{.presets,.actions,.section-nav,.verdict-actions{display:none}body{background:#fff}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>退休缺口，一眼睇清</h1>
+  <p class="lede">輸入資產、每月供款、強積金同退休支出，逐月模型即時計出缺口、所需本金同工作可選年齡；下方有兩段式長壽橋、敏感度，同頭十條附官方來源嘅退休問答。</p>
+  <div class="badges">
+    <span class="badge"><b>本地計算</b> 資料不離開你的瀏覽器</span>
+    <span class="badge"><b>不收集資料</b> 不用註冊、不用登入</span>
+    <span class="badge"><b>教育用途</b> 不推薦個別產品、不承諾回報</span>
+  </div>
+</header>
+
+<div class="prefill-note" id="prefillNote" role="status"></div>
+
+<!-- 結論先行：狀態 + 三個主數字（缺口／所需本金／工作可選年齡） -->
+<section class="verdict" id="simulator" data-state="bad" aria-label="模擬結論">
+  <span class="status-pill" id="statusPill">計算中</span>
+  <div class="v-main" id="vMain" aria-live="polite">—</div>
+  <p class="v-sub" id="vSub" style="margin:4px 0 0">—</p>
+  <div class="kpis">
+    <div class="kpi"><div class="k-label" id="kGapLabel">缺口</div><div class="k-val num" id="kGap">—</div><div class="k-note" id="kGapNote">—</div></div>
+    <div class="kpi"><div class="k-label">退休時所需本金</div><div class="k-val num" id="kRequired">—</div><div class="k-note" id="kRequiredNote">—</div></div>
+    <div class="kpi"><div class="k-label">工作可選年齡（反推）</div><div class="k-val num" id="kWork">—</div><div class="k-note" id="kWorkNote">—</div></div>
+  </div>
+  <div class="kpi-secondary">
+    <span><span class="ks-label" id="kRetireLabel">退休時總資產</span><span class="ks-val num" id="kAssets">—</span><span class="ks-note" id="kAssetsNote">—</span></span>
+    <span><span class="ks-label">資產可維持到</span><span class="ks-val num" id="kLasts">—</span><span class="ks-note" id="kLastsNote">—</span></span>
+  </div>
+  <div class="levers" id="levers">—</div>
+  <div class="verdict-actions">
+    <a class="btn" href="#inputs">調整我的數字 ↓</a>
+    <a class="btn secondary" href="#qa">先睇頭十條退休問答</a>
+  </div>
+</section>
+
+<nav class="section-nav" aria-label="頁面目錄">
+  <a href="#inputs"><span class="n">1</span>你的數字</a>
+  <a href="#chart"><span class="n">2</span>資產走勢</a>
+  <a href="#bridge"><span class="n">3</span>兩段式長壽橋</a>
+  <a href="#sensitivity"><span class="n">4</span>敏感度</a>
+  <a href="#institutions"><span class="n">5</span>香港制度層</a>
+  <a href="#qa"><span class="n">6</span>退休問答</a>
+</nav>
+
+<div class="grid">
+  <!-- inputs -->
+  <section class="card" id="inputs" aria-label="輸入你的數字">
+    <h2>你的數字</h2>
+    <p class="sub">預設是中性示例（37歲、資產200萬、每月供款2萬、45歲工作可選、每月支出3萬），不是任何人的真實財務狀況。改任何一格，上方結論同下方圖表即時重算。</p>
+    <div class="presets-label">情境示例（一㩒套用，再改成你的數字）</div>
+    <div class="presets" role="group" aria-label="情境示例">
+      <button class="preset" data-preset="young" type="button" aria-pressed="false">示例：37歲提早退休</button>
+      <button class="preset" data-preset="catchup" type="button" aria-pressed="false">示例：55歲追趕</button>
+      <button class="preset" data-preset="normal" type="button" aria-pressed="false">示例：40歲→65歲退休</button>
+    </div>
+    <div id="fields"></div>
+    <label class="toggle">
+      <input type="checkbox" id="includeOAA">
+      <span><span class="t-label">計入70歲後高齡津貼（生果金）</span><br>
+      <span class="t-hint">現時每月HK$1,675、毋須經濟審查（見下方制度層）。模型假設津貼日後按通脹調整；長者生活津貼有資產審查，一般不計入。</span></span>
+    </label>
+  </section>
+
+  <div class="stack">
+    <!-- chart -->
+    <section class="card" id="chart" aria-label="資產逐年走勢">
+      <h2>資產逐年走勢</h2>
+      <p class="sub">逐月模擬、逐年繪圖。強積金在解鎖年齡前不能動用，所以同時畫出可動用資產。</p>
+      <div class="chart-box" id="chartBox"></div>
+      <div class="legend">
+        <span><span class="sw" style="background:var(--chart)"></span>總資產（可動用＋強積金）</span>
+        <span><span class="sw" style="background:var(--chart2)"></span>可動用資產（不計強積金）</span>
+      </div>
+      <p class="chart-note" id="chartNote">—</p>
+    </section>
+
+    <!-- bridge -->
+    <section class="card" id="bridge" aria-label="兩段式長壽橋">
+      <h2>兩段式長壽橋</h2>
+      <p class="sub">退休到預期壽命不是一段路：65歲前只能靠自己，65歲後可以用年金把「活得太久」這個風險交出去。兩段分開定價，全部折算回退休那一刻的本金。</p>
+      <div class="bridge">
+        <div class="seg">
+          <div class="s-age" id="segAAge">—</div>
+          <div class="s-title">第一段 · 自己供養的橋</div>
+          <div class="s-amt num" id="segAAmt">—</div>
+          <div class="s-desc" id="segADesc">—</div>
+        </div>
+        <div class="plus" aria-hidden="true">＋</div>
+        <div class="seg tail">
+          <div class="s-age" id="segBAge">—</div>
+          <div class="s-title">第二段 · 年金尾部</div>
+          <div class="s-amt num" id="segBAmt">—</div>
+          <div class="s-desc" id="segBDesc">—</div>
+        </div>
+      </div>
+      <div class="bridge-bar" aria-hidden="true"><div class="bb-a" id="bbA" style="width:50%"></div><div class="bb-b" id="bbB" style="width:50%"></div></div>
+      <div class="bridge-bar-labels"><span>自己供養的橋 <b id="bbALabel">—</b></span><span>年金尾部 <b id="bbBLabel">—</b></span></div>
+      <div class="bridge-total">
+        <span><span class="bt-label">兩段合計需本金</span> <span class="bt-amt num" id="bridgeTotal">—</span></span>
+        <span class="bt-cmp" id="bridgeCmp">—</span>
+      </div>
+      <div id="bridgeWarn"></div>
+    </section>
+
+    <!-- sensitivity -->
+    <section class="card" id="sensitivity" aria-label="敏感度分析">
+      <h2>敏感度：假設錯了會怎樣</h2>
+      <p class="sub">同一個計劃，只改一個假設。看缺口和「夠用到幾多歲」怎樣移動。</p>
+      <table>
+        <thead><tr><th>情境</th><th>退休時缺口</th><th>資產維持到</th></tr></thead>
+        <tbody id="sensBody"></tbody>
+      </table>
+    </section>
+  </div>
+</div>
+
+<!-- institution layer -->
+<section class="card" id="institutions" style="margin-top:16px" aria-label="香港退休制度層">
+  <h2>香港制度層：四個要識的制度</h2>
+  <p class="sub">數字查自官方來源，標明生效日期；制度會改，申請前請到官方頁面再核實。本頁查核日期：2026年12月31日。</p>
+  <div class="inst">
+    <div class="item">
+      <h3>強積金（MPF）</h3>
+      <div class="big">僱主僱員各供5%，各封頂HK$1,500/月</div>
+      <p>按有關入息計算：月入低於HK$7,100僱員不用供（僱主照供5%）；月入HK$30,000以上雙方各供HK$1,500封頂，即每月合共最多HK$3,000。一般年滿65歲才可提取；60歲提早退休（已終止所有受僱及自僱並作法定聲明）是提早提取的法定理由之一。提早退休的人最易忽略這點：45歲停工，強積金一般要到60歲符合「提早退休」條件（已終止所有受僱及自僱並作法定聲明）才可提取，中間15年靠可動用資產過橋；不符合該條件則要等到65歲。</p>
+      <p class="src">來源：積金局《強積金計劃主要計劃資料文件》供款表（2026年版）；積金局「提早取回強積金」頁面。
+      <a href="https://www.mpfa.org.hk/mpf-system/withdrawal-of-mpf/early-withdrawal" target="_blank" rel="noopener">積金局官方頁面</a></p>
+    </div>
+    <div class="item">
+      <h3>長者生活津貼（長生津）</h3>
+      <div class="big">HK$4,345/月（65歲起，有經濟審查）</div>
+      <p>由2026年2月1日起每月HK$4,345。單身人士每月總入息上限HK$10,900、資產總值上限HK$415,000；夫婦分別為HK$16,680及HK$630,000（同日起生效）。即是說：有幾百萬退休資產的人一般不符合資格，它是安全網，不是退休計劃的一部分——所以本模擬器預設不計入。</p>
+      <p class="src">來源：社會福利署長者生活津貼頁面（金額及限額由2026年2月1日起生效）。
+      <a href="https://www.swd.gov.hk/oala/" target="_blank" rel="noopener">社署官方頁面</a></p>
+    </div>
+    <div class="item">
+      <h3>高齡津貼（生果金）</h3>
+      <div class="big">HK$1,675/月（70歲起，毋須審查）</div>
+      <p>由2026年2月1日起每月HK$1,675，年滿70歲的香港居民可領取，不設入息及資產審查。金額不大，但人人有份、終身領取，模型可選擇計入（輸入區開關）。注意：同一時間只能領取長者生活津貼或高齡津貼其中一項。</p>
+      <p class="src">來源：社會福利署公共福利金計劃津貼金額表（由2026年2月1日起生效）。
+      <a href="https://www.swd.gov.hk/tc/pubsvc/socsecu/ssallowance/ssa_amt/ssa_amt_all/index.html" target="_blank" rel="noopener">社署官方頁面</a></p>
+    </div>
+    <div class="item">
+      <h3>香港年金計劃</h3>
+      <div class="big">65歲投保，每HK$100萬保費約派HK$5,300–5,800/月</div>
+      <p>由香港年金有限公司（香港按揭證券有限公司全資附屬，政府透過外匯基金全資擁有）承保，60歲或以上香港永久性居民可投保，整付保費HK$5萬至HK$500萬，保證每月派發直至終身。官方示例：65歲投保、保費HK$100萬，男性保證每月HK$5,800（派發率6.9%）、女性HK$5,300（6.3%）。年金金額定額不變，不隨通脹調整——購買力會逐年被侵蝕，這是上面長壽橋要一併顯示的代價。</p>
+      <p class="src">來源：香港年金有限公司《香港年金計劃》產品小冊子（保證每月年金金額示例表）。
+      <a href="https://www.hkmca.hk/chi/files/Product_brochure_C.pdf" target="_blank" rel="noopener">官方小冊子（PDF）</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- Q&A: first ten -->
+<section class="qa-head" id="qa" aria-label="退休問答目錄">
+  <h2>退休問答：頭十條</h2>
+  <p class="sub">每條先畀結論，再講制度、一個逐月模型計算例子同官方來源。制度數字查核日期：2026年12月31日；金額同限額以官方最新公布為準。計算例子全部用同一組基準假設方便比較：年回報4%、通脹2%、支出按通脹上升，除非另有說明；回報不是保證。</p>
+  <nav class="toc" aria-label="十條退休問答目錄">
+    <a href="#q1"><span>01</span>退休要幾多錢先夠？</a>
+    <a href="#q2"><span>02</span>強積金幾多歲先拎得，提早拎有咩條件？</a>
+    <a href="#q3"><span>03</span>長者生活津貼幾多錢，資產入息限額係幾多？</a>
+    <a href="#q4"><span>04</span>香港年金每月派幾多，一百萬保費派幾多？</a>
+    <a href="#q5"><span>05</span>每月使三萬退休，要儲幾多本金？</a>
+    <a href="#q6"><span>06</span>高齡津貼同長者生活津貼有咩分別，可唔可以同時拎？</a>
+    <a href="#q7"><span>07</span>強積金供款上限幾多，月入幾多先供滿？</a>
+    <a href="#q8"><span>08</span>廣東計劃係咩，移居廣東仲拎唔拎到長生津？</a>
+    <a href="#q9"><span>09</span>四十五歲退休要幾多錢？</a>
+    <a href="#q10"><span>10</span>退休後每月可以使幾多，先唔會使晒本金？</a>
+  </nav>
+</section>
+
+<article class="qa card" id="q1">
+  <div class="qa-num">問答 01 / 10</div>
+  <h2>退休要幾多錢先夠？</h2>
+  <p class="conclusion"><b>結論：</b>冇一個適用所有人嘅數字。65歲退休、活到88歲、回報4%、通脹2%之下，每月使HK$20,000（今日購買力）約需退休時本金HK$444萬；每月使HK$30,000約需HK$666萬。決定答案嘅唔係年薪，係退休年齡、每月支出、壽命同住屋安排四樣。</p>
+  <p>正確問法係三條：幾多歲停工、停工後每月使幾多（用今日物價想像，包住屋、飲食、醫療、保險）、要捱到幾多歲。本金就係將退休後每個月嘅支出逐月折現返退休嗰一刻——唔係用「年支出×25」一刀切，因為嗰條法則冇講明壽命、通脹同回報，答案可以差好遠。</p>
+  <div class="example">
+    <h3>計算例子（65歲退休，活到88歲，回報4%，通脹2%）</h3>
+    <table>
+      <thead><tr><th>每月支出（今日購買力）</th><th>退休時所需本金</th></tr></thead>
+      <tbody>
+        <tr><td>HK$15,000</td><td class="num">約HK$333萬</td></tr>
+        <tr><td>HK$20,000</td><td class="num">約HK$444萬</td></tr>
+        <tr><td>HK$25,000</td><td class="num">約HK$555萬</td></tr>
+        <tr><td>HK$30,000</td><td class="num">約HK$666萬</td></tr>
+        <tr><td>HK$50,000</td><td class="num">約HK$1,110萬</td></tr>
+      </tbody>
+    </table>
+    <p>呢啲係「退休嗰一刻、按今日購買力計」嘅本金。如果你而家40歲、25年後先65歲退休，名義金額會大好多：今日每月HK$30,000嘅生活，25年後按通脹2%變成每月約HK$49,200，退休時名義所需本金約HK$1,093萬——購買力相同，只係銀紙細咗。自住物業唔好直接當現金計：未賣出之前佢提供住屋，唔提供每月現金流。</p>
+  </div>
+  <p class="src">來源與方法：逐月折現模型，公式見本頁「假設與公式」；制度數字（強積金、津貼、年金）來源見各條問答。查核日期：2026年12月31日。</p>
+  <button class="btn secondary qa-btn" type="button" data-prefill='{"age":40,"assets":800000,"contrib":10000,"mpf":600000,"mpfContrib":3000,"retire":65,"spend":30000,"life":88,"ret":4,"infl":2,"payout":6.6}' data-prefill-label="40歲、資產80萬、每月供款1萬、65歲退休、每月使3萬">用呢個例子去模擬器試</button>
+</article>
+
+<article class="qa card" id="q2">
+  <div class="qa-num">問答 02 / 10</div>
+  <h2>強積金幾多歲先拎得，提早拎有咩條件？</h2>
+  <p class="conclusion"><b>結論：</b>一般要年滿65歲先拎得。提早提取只有六種法定理由，冇第七種；對提早退休嘅人最重要嘅係60歲「提早退休」——即係45歲停工，強積金一般要到60歲符合提早退休條件先拎得，中間15年靠可動用資產過橋；唔符合條件就要等到65歲。</p>
+  <table>
+    <thead><tr><th>提早提取理由</th><th>核心條件</th></tr></thead>
+    <tbody>
+      <tr><td>提早退休</td><td>年滿60歲，已終止所有受僱及自僱工作，並作法定聲明指無意再次受僱或自僱；可一筆過或分期提取。</td></tr>
+      <tr><td>永久性地離開香港</td><td>聲明已經或將會離開香港、無意以永久居民身份返港工作或再定居，並提供獲准在香港以外地方居住嘅證明；呢個理由一生只可用一次。</td></tr>
+      <tr><td>完全喪失行為能力</td><td>永久不適合執行緊接喪失行為能力前嘅特定工種，並有註冊醫生或註冊中醫嘅證明書。</td></tr>
+      <tr><td>罹患末期疾病</td><td>疾病相當可能令預期壽命減至12個月或以下，有醫學證明書；須於證明書簽發後12個月內申請，並全數提取。</td></tr>
+      <tr><td>小額結餘</td><td>只喺一個強積金計劃存有強積金、結餘不超過HK$5,000、申請日距最後供款日至少12個月，並聲明日後無意再受僱或自僱。</td></tr>
+      <tr><td>死亡</td><td>強積金屬遺產一部分，由遺產代理人或遺產管理官申索，唔係家屬憑親屬關係直接拎。</td></tr>
+    </tbody>
+  </table>
+  <div class="example">
+    <h3>計算例子：流動性斷層</h3>
+    <p>假設55歲退休、每月使HK$25,000（今日購買力）、回報4%、通脹2%：55至60歲呢5年橋嘅支出折現約HK$143萬，必須全部由可動用資產支付，強積金要到60歲符合提早退休條件先幫到手。如果可動用資產只有HK$100萬，就算加埋強積金總數夠，錢都會喺60歲解鎖前先斷——模擬器圖表嘅橙線就係睇呢樣。</p>
+  </div>
+  <p class="src">來源：積金局「提早取回強積金」頁面及強積金計劃主要計劃資料文件嘅提取條款。查核日期：2026年12月31日。
+  <a href="https://www.mpfa.org.hk/mpf-system/withdrawal-of-mpf/early-withdrawal" target="_blank" rel="noopener">積金局官方頁面</a></p>
+  <button class="btn secondary qa-btn" type="button" data-prefill='{"age":50,"assets":3000000,"contrib":20000,"mpf":1000000,"mpfContrib":3000,"retire":55,"spend":25000,"life":88,"ret":4,"infl":2,"payout":6.6}' data-prefill-label="50歲、55歲退休、每月使2.5萬，睇強積金鎖定期">用呢個例子去模擬器試</button>
+</article>
+
+<article class="qa card" id="q3">
+  <div class="qa-num">問答 03 / 10</div>
+  <h2>長者生活津貼幾多錢，資產入息限額係幾多？</h2>
+  <p class="conclusion"><b>結論：</b>長者生活津貼（長生津）由2026年2月1日起每月HK$4,345，65歲或以上、有經濟需要嘅長者先有，要過入息同資產審查。單身人士資產上限HK$415,000——即係有幾百萬退休資產嘅人一般唔符合資格，佢係安全網，唔係退休計劃嘅一部分。</p>
+  <table>
+    <thead><tr><th>限額（2026年2月1日起生效）</th><th>單身人士</th><th>夫婦</th></tr></thead>
+    <tbody>
+      <tr><td>每月總入息上限</td><td class="num">HK$10,900</td><td class="num">HK$16,680</td></tr>
+      <tr><td>資產總值上限</td><td class="num">HK$415,000</td><td class="num">HK$630,000</td></tr>
+      <tr><td>每月津貼金額</td><td class="num" colspan="2">HK$4,345（合資格者每人）</td></tr>
+    </tbody>
+  </table>
+  <p>「資產」包括土地同非自住物業、現金、銀行儲蓄、股票基金等投資同累算退休權益（包括強積金）；自住物業、將來自用嘅骨灰龕同保險計劃現金價值唔計。「入息」包括工資、退休金、租金淨收益同年金計劃嘅固定年金；家人嘅金錢援助唔計入息，但未用而累積成儲蓄嘅部分會變成資產。夫婦以兩人合計審查，唔可以一人申請長生津、另一人申請生果金嚟繞過限額。</p>
+  <div class="example">
+    <h3>計算例子</h3>
+    <p>單身長者資產HK$500,000（例如強積金加儲蓄），已經超過HK$415,000上限，唔符合資格；資產HK$400,000、入息亦喺限額內，先有可能合資格。津貼本身值幾多：每月HK$4,345、一年HK$52,140；如果假設金額日後按通脹2%調整、回報4%折現，65歲起領到88歲嘅現值約HK$96萬——但金額調整唔係保證，呢個只係模型假設，所以模擬器預設唔計入長生津。</p>
+  </div>
+  <p class="src">來源：社會福利署長者生活津貼頁面（金額及限額由2026年2月1日起生效）。查核日期：2026年12月31日。
+  <a href="https://www.swd.gov.hk/oala/" target="_blank" rel="noopener">社署官方頁面</a></p>
+  <button class="btn secondary qa-btn" type="button" data-prefill='{"age":65,"assets":400000,"contrib":0,"mpf":0,"mpfContrib":0,"retire":65,"spend":12000,"life":88,"ret":4,"infl":2,"payout":6.6}' data-prefill-label="65歲、資產40萬、每月使1.2萬（津貼未計入模型）">用呢個例子去模擬器試</button>
+</article>
+
+<article class="qa card" id="q4">
+  <div class="qa-num">問答 04 / 10</div>
+  <h2>香港年金每月派幾多，一百萬保費派幾多？</h2>
+  <p class="conclusion"><b>結論：</b>香港年金計劃官方示例：65歲投保、整付保費HK$100萬，男性保證每月派HK$5,800（派發率6.9%）、女性HK$5,300（6.3%），派到終身。派發率唔係回報率——每月派發入面包含你自己嘅本金，唔可以同存款息率直接比較。</p>
+  <table>
+    <thead><tr><th>投保年齡（每HK$100萬保費）</th><th>男性每月</th><th>女性每月</th></tr></thead>
+    <tbody>
+      <tr><td>60歲</td><td class="num">HK$5,100（6.1%）</td><td class="num">HK$4,700（5.6%）</td></tr>
+      <tr><td>65歲</td><td class="num">HK$5,800（6.9%）</td><td class="num">HK$5,300（6.3%）</td></tr>
+      <tr><td>70歲</td><td class="num">HK$6,560（7.8%）</td><td class="num">HK$5,840（7.0%）</td></tr>
+    </tbody>
+  </table>
+  <p>計劃由香港年金有限公司承保（香港按揭證券有限公司全資附屬，政府透過外匯基金全資擁有），60歲或以上香港永久性居民可投保，整付保費HK$5萬至HK$500萬。女性派得少啲，係因為平均壽命較長、預期領取年期較長，唔係收費唔同。</p>
+  <div class="example">
+    <h3>計算例子</h3>
+    <p>65歲想年金每月派HK$20,000：按官方每月金額比例計，男性約需保費HK$345萬，女性約HK$377萬。想派HK$30,000，男性約需HK$517萬，已經超過每人HK$500萬保費上限，尾部唔可以全靠呢一隻年金覆蓋。名義回本：HK$100萬保費、每月HK$5,800，要約14.4年先累計派返HK$100萬（未計時間價值）。最大代價係通脹：派發金額定額不變，按通脹2%計，20年後每月HK$5,800只相當於今日約HK$3,900購買力，30年後約HK$3,200。年金解決「活得太久冇收入」，唔解決通脹。</p>
+  </div>
+  <p class="src">來源：香港年金有限公司《香港年金計劃》產品小冊子保證每月年金金額示例表。查核日期：2026年12月31日；實際派發按投保年齡、性別及當時條款釐定，投保前請向該公司核實最新條款，本頁不推薦任何產品。
+  <a href="https://www.hkmca.hk/chi/files/Product_brochure_C.pdf" target="_blank" rel="noopener">官方小冊子（PDF）</a></p>
+  <button class="btn secondary qa-btn" type="button" data-prefill='{"age":65,"assets":5000000,"contrib":0,"mpf":1000000,"mpfContrib":0,"retire":65,"spend":20000,"life":95,"ret":4,"infl":2,"payout":6.6}' data-prefill-label="65歲、活到95歲、每月使2萬，睇年金尾部定價">用呢個例子去模擬器試</button>
+</article>
+
+<article class="qa card" id="q5">
+  <div class="qa-num">問答 05 / 10</div>
+  <h2>每月使三萬退休，要儲幾多本金？</h2>
+  <p class="conclusion"><b>結論：</b>65歲退休、每月使HK$30,000（今日購買力）、活到88歲、回報4%、通脹2%，退休時約需本金HK$666萬。活到95歲約需HK$817萬；回報得2%嘅話，活到88歲已經要約HK$827萬。單一數字冇意義，要連假設一齊睇。</p>
+  <div class="example">
+    <h3>計算例子（逐月模型，支出按通脹2%上升）</h3>
+    <table>
+      <thead><tr><th>情境（65歲退休，每月使HK$30,000）</th><th>所需本金</th></tr></thead>
+      <tbody>
+        <tr><td>活到85歲，回報4%</td><td class="num">約HK$595萬</td></tr>
+        <tr class="base"><td>活到88歲，回報4%（基準）</td><td class="num">約HK$666萬</td></tr>
+        <tr><td>活到95歲，回報4%</td><td class="num">約HK$817萬</td></tr>
+        <tr><td>活到88歲，回報只有2%</td><td class="num">約HK$827萬</td></tr>
+        <tr><td>活到88歲，通脹4%（回報4%）</td><td class="num">約HK$825萬</td></tr>
+      </tbody>
+    </table>
+    <p>點解唔用「HK$30,000×12×25＝HK$900萬」嗰條四個百分比法則？因為佢同時假設咗某種回報、通脹同壽命組合但冇寫出嚟：喺上面基準假設下佢高估約HK$234萬，喺低回報或高通脹下又差唔多啱。逐月模型嘅好處係每個假設都可以改、可以查。</p>
+  </div>
+  <p class="src">來源與方法：逐月折現模型，公式見本頁「假設與公式」；回報同通脹係假設，唔係保證或預測。查核日期：2026年12月31日。</p>
+  <button class="btn secondary qa-btn" type="button" data-prefill='{"age":65,"assets":6660000,"contrib":0,"mpf":0,"mpfContrib":0,"retire":65,"spend":30000,"life":88,"ret":4,"infl":2,"payout":6.6}' data-prefill-label="65歲、本金666萬、每月使3萬、活到88歲">用呢個例子去模擬器試</button>
+</article>
+
+<article class="qa card" id="q6">
+  <div class="qa-num">問答 06 / 10</div>
+  <h2>高齡津貼同長者生活津貼有咩分別，可唔可以同時拎？</h2>
+  <p class="conclusion"><b>結論：</b>唔可以同時拎，同一時間只能領取其中一項。長生津金額高好多（每月HK$4,345）但65歲起要過經濟審查；高齡津貼（生果金）每月HK$1,675，70歲起、毋須審查，人人有份。</p>
+  <table>
+    <thead><tr><th>項目（2026年2月1日起）</th><th>長者生活津貼</th><th>高齡津貼（生果金）</th></tr></thead>
+    <tbody>
+      <tr><td>每月金額</td><td class="num">HK$4,345</td><td class="num">HK$1,675</td></tr>
+      <tr><td>年齡</td><td>65歲或以上</td><td>70歲或以上</td></tr>
+      <tr><td>經濟審查</td><td>要：入息及資產不超過限額</td><td>唔使</td></tr>
+      <tr><td>同時領取</td><td colspan="2">兩者不可同時領取，亦不可同時領取傷殘津貼或綜援</td></tr>
+    </tbody>
+  </table>
+  <div class="example">
+    <h3>計算例子</h3>
+    <p>兩者每月差HK$2,670，一年差HK$32,040。按通脹2%調整、回報4%折現嘅模型假設計，65歲起領長生津到88歲嘅現值約HK$96萬；70歲起領生果金到88歲，折現返65歲約HK$25萬，相差約HK$71萬。實務上：資產超過長生津上限嘅人，70歲拎生果金就係唯一選項，模擬器輸入區有開關可以計入生果金；長生津有審查，模型預設唔計。</p>
+  </div>
+  <p class="src">來源：社會福利署長者生活津貼頁面及公共福利金計劃津貼金額表（由2026年2月1日起生效）。查核日期：2026年12月31日。
+  <a href="https://www.swd.gov.hk/oala/" target="_blank" rel="noopener">社署長者生活津貼頁面</a> ·
+  <a href="https://www.swd.gov.hk/tc/pubsvc/socsecu/ssallowance/ssa_amt/ssa_amt_all/index.html" target="_blank" rel="noopener">社署津貼金額表</a></p>
+  <button class="btn secondary qa-btn" type="button" data-prefill='{"age":70,"assets":2000000,"contrib":0,"mpf":500000,"mpfContrib":0,"retire":70,"spend":20000,"life":90,"ret":4,"infl":2,"payout":6.6}' data-oaa="1" data-prefill-label="70歲、每月使2萬，並計入生果金">用呢個例子去模擬器試</button>
+</article>
+
+<article class="qa card" id="q7">
+  <div class="qa-num">問答 07 / 10</div>
+  <h2>強積金供款上限幾多，月入幾多先供滿？</h2>
+  <p class="conclusion"><b>結論：</b>僱主僱員各供有關入息5%，各封頂每月HK$1,500，合共最多HK$3,000。月入HK$30,000已經供滿；月入HK$100,000都係供HK$3,000，即係強積金對高收入人士嘅替代率好低，唔可以靠佢一個退休。</p>
+  <table>
+    <thead><tr><th>每月有關入息</th><th>僱主供款</th><th>僱員供款</th><th>合共</th></tr></thead>
+    <tbody>
+      <tr><td>低於HK$7,100</td><td class="num">有關入息×5%</td><td class="num">無須供款</td><td class="num">—</td></tr>
+      <tr><td>HK$15,000</td><td class="num">HK$750</td><td class="num">HK$750</td><td class="num">HK$1,500</td></tr>
+      <tr><td>HK$20,000</td><td class="num">HK$1,000</td><td class="num">HK$1,000</td><td class="num">HK$2,000</td></tr>
+      <tr><td>HK$30,000或以上</td><td class="num">HK$1,500（封頂）</td><td class="num">HK$1,500（封頂）</td><td class="num">HK$3,000</td></tr>
+    </tbody>
+  </table>
+  <p>「有關入息」包括工資、薪金、佣金、花紅、獎金同津貼等以金錢形式支付嘅款項，唔包括遣散費或長期服務金。自僱人士同樣供收入5%，受每月HK$7,100最低同HK$30,000最高有關入息水平限制。</p>
+  <div class="example">
+    <h3>計算例子</h3>
+    <p>每月合共供滿HK$3,000、名義金額不變、回報4%：供30年累積約HK$206萬（其中供款本身HK$108萬），供40年約HK$348萬。對照問答05：65歲每月使HK$30,000到88歲要約HK$666萬——供滿強積金30年，大約只覆蓋三分之一，差額要靠強積金以外嘅儲蓄同投資補上。</p>
+  </div>
+  <p class="src">來源：積金局強積金供款資料及計劃主要計劃資料文件供款表（最低有關入息每月HK$7,100、最高HK$30,000）。查核日期：2026年12月31日。
+  <a href="https://www.mpfa.org.hk/mpf-system/mandatory-contributions/self-employed-persons" target="_blank" rel="noopener">積金局官方頁面</a></p>
+  <button class="btn secondary qa-btn" type="button" data-prefill='{"age":40,"assets":800000,"contrib":10000,"mpf":600000,"mpfContrib":3000,"retire":65,"spend":30000,"life":88,"ret":4,"infl":2,"payout":6.6}' data-prefill-label="40歲、強積金供滿每月3,000、65歲退休">用呢個例子去模擬器試</button>
+</article>
+
+<article class="qa card" id="q8">
+  <div class="qa-num">問答 08 / 10</div>
+  <h2>廣東計劃係咩，移居廣東仲拎唔拎到長生津？</h2>
+  <p class="conclusion"><b>結論：</b>拎到。廣東計劃係公共福利金計劃之下嘅安排，合資格香港居民移居廣東省之後，仍然可以每月領取長者生活津貼（HK$4,345）或高齡津貼（HK$1,675），金額同喺香港領取相同，唔使每年返港。</p>
+  <p>主要資格：已成為香港居民最少七年；申請前連續居港最少一年（該年離港不超過90天亦視為符合）；領款期間繼續喺廣東居留，每個付款年度喺廣東居住滿60天便可領取全年津貼；冇同時領取公共福利金其他津貼或綜援；公屋住戶離港前要交回單位或刪除戶籍。長生津申請人仲要符合入息及資產限額（單身每月入息上限HK$10,900、資產上限HK$415,000，同香港領取相同）；高齡津貼70歲或以上、毋須審查。</p>
+  <div class="example">
+    <h3>計算例子</h3>
+    <p>廣東計劃嘅財務意義唔係津貼變多，而係支出可能變少——津貼金額不變，但如果移居後每月支出由HK$20,000降到HK$15,000（呢個係假設例子，實際生活成本因人因地而異，本頁唔提供廣東生活成本數字），65歲退休到88歲所需本金由約HK$444萬降到約HK$333萬，差約HK$111萬。長生津每年HK$52,140，喺每月使HK$15,000嘅預算入面佔約29%。要注意：資產超過上限嘅人，移居廣東都唔會變成符合長生津資格，審查標準一樣。</p>
+  </div>
+  <p class="src">來源：社會福利署廣東計劃頁面（津貼金額及限額由2026年2月1日起生效）。查核日期：2026年12月31日。
+  <a href="https://www.swd.gov.hk/gds/index.html" target="_blank" rel="noopener">社署廣東計劃頁面</a></p>
+  <button class="btn secondary qa-btn" type="button" data-prefill='{"age":65,"assets":400000,"contrib":0,"mpf":0,"mpfContrib":0,"retire":65,"spend":10000,"life":88,"ret":4,"infl":2,"payout":6.6}' data-prefill-label="65歲、每月使1萬（移居後低支出情境，津貼未計入）">用呢個例子去模擬器試</button>
+</article>
+
+<article class="qa card" id="q9">
+  <div class="qa-num">問答 09 / 10</div>
+  <h2>四十五歲退休要幾多錢？</h2>
+  <p class="conclusion"><b>結論：</b>45歲退休、每月使HK$30,000（今日購買力）、活到88歲、回報4%、通脹2%，約需本金HK$1,047萬——比65歲退休嘅HK$666萬多約57%。而且45至65歲第一段橋約HK$595萬，其中45至60歲約HK$467萬必須係可動用資產，強積金要到60歲符合提早退休條件先解鎖。</p>
+  <div class="example">
+    <h3>計算例子（兩段式長壽橋）</h3>
+    <table>
+      <thead><tr><th>部分</th><th>所需本金（45歲時，今日購買力）</th></tr></thead>
+      <tbody>
+        <tr><td>第一段：45至65歲自己供養（20年，冇年金、冇津貼；強積金60歲起假設可提取，其中45至60歲約HK$467萬須為可動用資產）</td><td class="num">約HK$595萬</td></tr>
+        <tr><td>第二段：65歲買年金覆蓋終身支出，保費折現返45歲（派發率假設6.6%）</td><td class="num">約HK$370萬</td></tr>
+        <tr class="base"><td>兩段合計</td><td class="num">約HK$965萬</td></tr>
+        <tr><td>自行供養到88歲（唔買年金）</td><td class="num">約HK$1,047萬</td></tr>
+      </tbody>
+    </table>
+    <p>年金尾部令所需本金少約HK$82萬，仲要活過88歲都繼續派；代價係派發定額、購買力被通脹侵蝕（見問答04），同埋65歲時所需保費名義約HK$811萬，超過香港年金每人HK$500萬上限，實際上要分拆或者自行供養一部分。敏感度好大：回報得2%嘅話，自行供養到88歲所需本金升到約HK$1,545萬。提早退休最貴嘅唔係多咗20年支出，係少咗20年供款加複息。</p>
+  </div>
+  <p class="src">來源與方法：逐月模型及兩段式長壽橋，公式見本頁「假設與公式」；年金派發率示例來自香港年金有限公司產品小冊子。查核日期：2026年12月31日。</p>
+  <button class="btn secondary qa-btn" type="button" data-prefill='{"age":37,"assets":2000000,"contrib":20000,"mpf":500000,"mpfContrib":3000,"retire":45,"spend":30000,"life":88,"ret":4,"infl":2,"payout":6.6}' data-prefill-label="37歲、資產200萬、每月供款2萬、45歲工作可選">用呢個例子去模擬器試</button>
+</article>
+
+<article class="qa card" id="q10">
+  <div class="qa-num">問答 10 / 10</div>
+  <h2>退休後每月可以使幾多，先唔會使晒本金？</h2>
+  <p class="conclusion"><b>結論：</b>要先講明捱到幾多歲。65歲有HK$500萬本金、回報4%、通脹2%：活到88歲每月可使約HK$22,500（今日購買力，之後按通脹上升）；要預活到95歲，每月只可以使約HK$18,400。「使唔晒」唔係一個百分比，係本金、壽命、回報、通脹四樣嘅函數。</p>
+  <div class="example">
+    <h3>計算例子（65歲退休，回報4%，通脹2%，逐月模型反推）</h3>
+    <table>
+      <thead><tr><th>退休時本金</th><th>活到85歲</th><th>活到88歲</th><th>活到95歲</th></tr></thead>
+      <tbody>
+        <tr><td>HK$300萬</td><td class="num">約HK$15,100/月</td><td class="num">約HK$13,500/月</td><td class="num">約HK$11,000/月</td></tr>
+        <tr><td>HK$500萬</td><td class="num">約HK$25,200/月</td><td class="num">約HK$22,500/月</td><td class="num">約HK$18,400/月</td></tr>
+        <tr><td>HK$800萬</td><td class="num">約HK$40,300/月</td><td class="num">約HK$36,000/月</td><td class="num">約HK$29,400/月</td></tr>
+        <tr><td>HK$1,000萬</td><td class="num">約HK$50,400/月</td><td class="num">約HK$45,000/月</td><td class="num">約HK$36,700/月</td></tr>
+      </tbody>
+    </table>
+    <p>留意兩點。第一，呢啲係「啱啱好用到嗰個歲數」嘅支出，冇預留遺產、醫療大額開支同回報波動緩衝——現實回報有升有跌，退休頭幾年大跌市嘅次序風險會令結果比固定回報模型差，實務上要留緩衝或者用年金覆蓋基本支出。第二，提取率唔係固定百分比：HK$500萬活到88歲嘅首年提取約5.4%，活到95歲約4.4%，同一個人、同一筆錢，答案隨壽命假設改變。</p>
+  </div>
+  <p class="src">來源與方法：逐月模型反推，公式見本頁「假設與公式」；回報同通脹係假設，唔係保證。查核日期：2026年12月31日。</p>
+  <button class="btn secondary qa-btn" type="button" data-prefill='{"age":65,"assets":5000000,"contrib":0,"mpf":0,"mpfContrib":0,"retire":65,"spend":22500,"life":88,"ret":4,"infl":2,"payout":6.6}' data-prefill-label="65歲、本金500萬、每月使22,500、活到88歲">用呢個例子去模擬器試</button>
+</article>
+
+
+<details open>
+  <summary>假設與公式（怎樣算出來的）</summary>
+  <div class="body">
+    <ul>
+      <li><b>逐月模擬：</b>由現時年齡逐月推演至110歲或資產耗盡。每月先計投資增長 <code>(1+年回報)^(1/12)−1</code>，再入供款或扣支出。</li>
+      <li><b>支出以今日購買力輸入：</b>你填的每月支出是「今日的錢」，模型按通脹假設逐年放大，退休後繼續按通脹上升。</li>
+      <li><b>每月供款按通脹調整</b>（維持今日購買力的供款額），供至退休年齡為止；強積金供款則假設名義金額不變（法定上限HK$3,000合共封頂，不隨通脹自動上調），同樣供至退休。</li>
+      <li><b>強積金鎖定：</b>退休年齡達60歲或以上，假設以「提早退休」理由在退休時解鎖；60歲前退休，假設到60歲時仍符合提早退休條件（已終止所有受僱及自僱並作法定聲明）並在60歲解鎖，60歲前支出只能由可動用資產支付。如不符合該條件或選擇不以該理由提取，一般提取年齡為65歲，流動性橋會更長。</li>
+      <li><b>所需本金</b>＝退休至預期壽命每月淨支出，按回報假設折現回退休那一刻的現值（<code>Σ 支出_t / (1+回報)^t</code>）。<b>缺口</b>＝所需本金 − 退休時總資產。</li>
+      <li><b>長壽橋第一段</b>＝退休至65歲支出的現值。<b>第二段</b>＝65歲時買年金所需的保費（65歲時年支出 ÷ 年金派發率假設），再按回報折現回退休年齡。派發率預設6.6%，取官方示例65歲男6.9%與女6.3%之間，可自行修改；這不是報價，實際派發率按投保年齡、性別及當時條款釐定。</li>
+      <li><b>未計入的東西：</b>稅務、醫療及長期護理開支、自住物業、遺產安排、配偶及家庭供款、回報波動（模型用固定回報，現實有升有跌，次序風險會令結果更差）。津貼金額及制度規則以官方最新公布為準。</li>
+    </ul>
+  </div>
+</details>
+
+<div class="actions">
+  <button class="btn secondary" id="copyBtn" type="button">複製結果摘要</button>
+  <a class="btn" href="#inputs">回到輸入改數字 ↑</a>
+</div>
+<p id="copyMsg" role="status"></p>
+
+<footer class="foot">
+  <p><b>重要聲明：</b>本頁是教育及模擬原型，所有結果只按你輸入的假設推算，不構成投資、保險或財務建議，不推薦任何個別產品，亦不保證任何回報。退休決定涉及稅務、醫療、家庭及個人情況，作出重大決定前應諮詢合資格專業人士。</p>
+  <p>私隱：全部計算在你的瀏覽器內進行，本頁不收集、不上載、不儲存你輸入的任何數字，重新整理頁面即回復示例預設。</p>
+  <p>制度數字查核日期：2026年12月31日。來源：社會福利署、積金局、香港年金有限公司（連結見上方制度層）。</p>
+</footer>
+
+</div>
+
+<script>
+"use strict";
+var FIELDS=[
+ {key:"age",    label:"現時年齡",            unit:"歲",    min:18, max:80,  step:1,    val:37,      hint:""},
+ {key:"assets", label:"現有可投資資產",      unit:"HK$",   min:0,  max:20000000, step:10000, val:2000000, hint:"現金、股票、基金等可隨時動用的資產，不計自住物業、不計強積金。", money:true},
+ {key:"contrib",label:"每月供款（強積金以外）",unit:"HK$/月",min:0, max:100000, step:500, val:20000, hint:"假設供款額每年按通脹調整，供至退休年齡。", money:true},
+ {key:"mpf",    label:"強積金結餘",          unit:"HK$",   min:0,  max:10000000, step:10000, val:500000, hint:"示例數字。65歲前一般不能提取（60歲提早退休除外）。", money:true},
+ {key:"mpfContrib",label:"每月強積金供款（僱主＋僱員）",unit:"HK$/月",min:0,max:3000,step:100,val:3000,hint:"法定封頂合共HK$3,000。假設名義金額不變，供至退休。", money:true},
+ {key:"retire", label:"期望退休／工作可選年齡",unit:"歲",  min:30, max:80,  step:1,    val:45,      hint:"到這一年齡停止供款，開始由資產支付生活費。"},
+ {key:"spend",  label:"退休後每月支出（今日購買力）",unit:"HK$/月",min:3000,max:150000,step:500,val:30000,hint:"用今日的物價想像：住屋、飲食、醫療、保險、娛樂全包。", money:true},
+ {key:"life",   label:"預期壽命",            unit:"歲",    min:65, max:105, step:1,    val:85,      hint:"計劃要捱到幾多歲。香港人長壽，寧可估長一點。"},
+ {key:"ret",    label:"年回報假設",          unit:"%/年",  min:0,  max:10,  step:0.1,  val:4,       hint:"扣除費用後的長期平均。不是保證，現實逐年波動。", pct:true},
+ {key:"infl",   label:"通脹假設",            unit:"%/年",  min:0,  max:6,   step:0.1,  val:2,       hint:"支出按這個速度逐年上升。", pct:true},
+ {key:"payout", label:"年金派發率假設（65歲投保）",unit:"%/年",min:3,max:10, step:0.1,  val:6.6,     hint:"官方示例：65歲男6.9%、女6.3%。只用於長壽橋第二段估算。", pct:true}
+];
+var PRESETS={
+ young:{age:37,assets:2000000,contrib:20000,mpf:500000,mpfContrib:3000,retire:45,spend:30000,life:85,ret:4,infl:2,payout:6.6},
+ catchup:{age:55,assets:1500000,contrib:15000,mpf:1200000,mpfContrib:3000,retire:65,spend:25000,life:88,ret:3.5,infl:2,payout:6.6},
+ normal:{age:40,assets:800000,contrib:10000,mpf:600000,mpfContrib:3000,retire:65,spend:30000,life:88,ret:4,infl:2,payout:6.6}
+};
+var state={};
+FIELDS.forEach(function(f){state[f.key]=f.val;});
+state.includeOAA=false;
+
+/* build inputs: three groups — 你而家 / 你想幾時退 / 退休點使 */
+var FIELD_GROUPS=[
+ {title:"你而家",desc:"年齡、現有資產同每月供款",keys:["age","assets","contrib","mpf","mpfContrib"]},
+ {title:"你想幾時退",desc:"目標退休年齡，同計劃要捱到幾多歲",keys:["retire","life"]},
+ {title:"退休點使",desc:"每月支出，同回報、通脹、年金假設",keys:["spend","ret","infl","payout"]}
+];
+var fieldsEl=document.getElementById("fields");
+function clearPresets(){document.querySelectorAll(".preset").forEach(function(b){b.setAttribute("aria-pressed","false");});}
+FIELD_GROUPS.forEach(function(g,gi){
+  var sec=document.createElement("div");sec.className="fgroup";
+  sec.innerHTML='<div class="fgroup-head"><span class="g-num">'+(gi+1)+'</span><div><h3>'+g.title+'</h3><p>'+g.desc+'</p></div></div>';
+  fieldsEl.appendChild(sec);
+  g.keys.forEach(function(key){
+  var f=FIELDS.filter(function(x){return x.key===key;})[0];
+  var div=document.createElement("div");div.className="field";
+  var sliderMax=f.money?Math.min(f.max, f.key==="assets"?10000000:(f.key==="mpf"?5000000:(f.key==="spend"?80000:60000))):f.max;
+  div.innerHTML='<label for="in-'+f.key+'"><span>'+f.label+'</span>'+
+    '<span class="val"><input type="number" id="in-'+f.key+'" min="'+f.min+'" max="'+f.max+'" step="'+f.step+'" value="'+f.val+'" inputmode="decimal" aria-label="'+f.label+'"><span class="unit">'+f.unit+'</span></span></label>'+
+    (f.hint?'<div class="hint">'+f.hint+'</div>':"")+
+    '<input type="range" id="rg-'+f.key+'" min="'+f.min+'" max="'+sliderMax+'" step="'+f.step+'" value="'+Math.min(f.val,sliderMax)+'" aria-label="'+f.label+'滑桿">';
+  sec.appendChild(div);
+  var num=div.querySelector("#in-"+f.key), rg=div.querySelector("#rg-"+f.key);
+  num.addEventListener("input",function(){var v=parseFloat(num.value);if(isFinite(v)){state[f.key]=v;rg.value=Math.min(Math.max(v,f.min),sliderMax);clearPresets();render();}});
+  num.addEventListener("change",function(){clampField(f);render();});
+  rg.addEventListener("input",function(){state[f.key]=parseFloat(rg.value);num.value=rg.value;clearPresets();render();});
+  });
+});
+function clampField(f){
+  var v=state[f.key]; if(!isFinite(v))v=f.val;
+  v=Math.min(Math.max(v,f.min),f.max); state[f.key]=v;
+  document.getElementById("in-"+f.key).value=v;
+  var rg=document.getElementById("rg-"+f.key); rg.value=Math.min(Math.max(v,f.min),parseFloat(rg.max));
+}
+document.querySelectorAll(".preset").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var p=PRESETS[btn.dataset.preset];
+    clearPresets();btn.setAttribute("aria-pressed","true");
+    FIELDS.forEach(function(f){state[f.key]=p[f.key];document.getElementById("in-"+f.key).value=p[f.key];
+      var rg=document.getElementById("rg-"+f.key);rg.value=Math.min(p[f.key],parseFloat(rg.max));});
+    render();
+    document.querySelector(".verdict").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+});
+document.getElementById("includeOAA").addEventListener("change",function(e){state.includeOAA=e.target.checked;render();});
+
+/* ---------- model ---------- */
+function params(over){
+  var p={age:state.age,assets:state.assets,contrib:state.contrib,mpf:state.mpf,mpfContrib:state.mpfContrib,
+    retire:Math.max(state.retire,state.age),spend:state.spend,life:Math.max(state.life,state.retire+1),
+    ret:state.ret/100,infl:state.infl/100,payout:state.payout/100,includeOAA:state.includeOAA};
+  if(over)for(var k in over)p[k]=over[k];
+  p.retire=Math.max(p.retire,p.age); p.life=Math.max(p.life,p.retire+1);
+  return p;
+}
+function unlockAge(p){ if(p.age>=65)return p.age; return Math.max(60,p.retire); }
+function spendAt(p,ageYearsFromNow){ return p.spend*Math.pow(1+p.infl,ageYearsFromNow); }
+function netSpendAt(p,ageYearsFromNow,absAge,gross){
+  var s=spendAt(p,ageYearsFromNow);
+  if(!gross&&p.includeOAA&&absAge>=70)s=Math.max(0,s-1675*Math.pow(1+p.infl,ageYearsFromNow));
+  return s;
+}
+/* accumulation to a given retire age */
+function accumulate(p,retireAge){
+  var rm=Math.pow(1+p.ret,1/12)-1, liquid=p.assets, mpf=p.mpf;
+  var months=Math.round((retireAge-p.age)*12);
+  for(var m=0;m<months;m++){
+    liquid*=(1+rm); mpf*=(1+rm);
+    liquid+=p.contrib*Math.pow(1+p.infl,m/12);
+    if(p.age+m/12<65)mpf+=p.mpfContrib;
+  }
+  return {liquid:liquid,mpf:mpf,total:liquid+mpf};
+}
+/* PV at retireAge of net spending from retireAge to endAge */
+function requiredPV(p,retireAge,endAge,gross){
+  var rm=Math.pow(1+p.ret,1/12)-1, pv=0;
+  var startM=Math.round((retireAge-p.age)*12), endM=Math.round((endAge-p.age)*12);
+  for(var m=startM;m<endM;m++){
+    var s=netSpendAt(p,m/12,p.age+m/12,gross);
+    pv+=s/Math.pow(1+rm,m-startM+1);
+  }
+  return pv;
+}
+/* full simulation for depletion + chart */
+function simulate(p){
+  var rm=Math.pow(1+p.ret,1/12)-1, liquid=p.assets, mpf=p.mpf, unlock=unlockAge(p);
+  var yearly=[{age:p.age,liquid:liquid,total:liquid+mpf}];
+  var depletion=null, finalDepletion=null, lockedGap=false;
+  var maxMonths=Math.round((110-p.age)*12);
+  for(var m=0;m<maxMonths;m++){
+    var absAge=p.age+m/12;
+    liquid*=(1+rm); mpf*=(1+rm);
+    if(absAge<p.retire-1e-9){
+      liquid+=p.contrib*Math.pow(1+p.infl,m/12);
+      if(absAge<65)mpf+=p.mpfContrib;
+    }else if(lockedGap&&absAge<unlock){
+      /* 流動性斷層：可動用資產已耗盡，支出無從支付，強積金繼續滾存至解鎖 */
+      liquid=0;
+    }else{
+      var s=netSpendAt(p,m/12,absAge,false);
+      var accessible=liquid+(absAge>=unlock?mpf:0);
+      if(s>accessible+0.01){
+        if(depletion===null)depletion=absAge;
+        if(absAge<unlock&&mpf>0){lockedGap=true;liquid=0;}
+        else{finalDepletion=absAge;liquid=0;mpf=0;
+          if((m+1)%12!==0)yearly.push({age:Math.ceil(absAge),liquid:0,total:0});
+          break;}
+      }else if(liquid>=s){liquid-=s;}
+      else{var rest=s-liquid;liquid=0;mpf-=rest;}
+    }
+    if((m+1)%12===0)yearly.push({age:p.age+(m+1)/12,liquid:Math.max(liquid,0),total:Math.max(liquid,0)+Math.max(mpf,0)});
+  }
+  return {yearly:yearly,depletion:depletion,finalDepletion:finalDepletion,lockedGap:lockedGap,unlock:unlock};
+}
+function workOptionalAge(p){
+  for(var r=Math.ceil(p.age);r<=75;r++){
+    var acc=accumulate(p,r), req=requiredPV(p,r,p.life,false);
+    var bridgeNeed=(r<60)?requiredPV(p,r,60,false):0;
+    if(acc.total>=req&&acc.liquid>=bridgeNeed)return r;
+  }
+  return null;
+}
+function analyse(p){
+  var acc=accumulate(p,p.retire);
+  var req=requiredPV(p,p.retire,p.life,false);
+  var sim=simulate(p);
+  /* bridge */
+  var tailStart=Math.max(65,p.retire);
+  var segA=p.retire<65?requiredPV(p,p.retire,Math.min(65,p.life),true):0;
+  var annualAtTail=spendAt(p,tailStart-p.age)*12;
+  var premium=annualAtTail/p.payout;
+  var premiumPV=premium/Math.pow(1+p.ret,Math.max(0,tailStart-p.retire));
+  var selfGross=requiredPV(p,p.retire,p.life,true);
+  var coverageAtLife=spendAt(p,p.life-p.age)>0?(annualAtTail/12)/spendAt(p,p.life-p.age):0;
+  return {acc:acc,req:req,gap:req-acc.total,sim:sim,segA:segA,premium:premium,premiumPV:premiumPV,
+    bridgeTotal:segA+premiumPV,selfGross:selfGross,tailStart:tailStart,coverageAtLife:coverageAtLife,
+    workOpt:workOptionalAge(p)};
+}
+
+/* ---------- formatting ---------- */
+function fmt(v){
+  var neg=v<0; v=Math.abs(v);
+  var s;
+  if(v>=1e8)s=(v/1e8).toFixed(2).replace(/\.?0+$/,"")+"億";
+  else if(v>=1e4)s=Math.round(v/1e4).toLocaleString("en-HK")+"萬";
+  else s=Math.round(v).toLocaleString("en-HK");
+  return (neg?"−":"")+"HK$"+s;
+}
+function fmtFull(v){return "HK$"+Math.round(v).toLocaleString("en-HK");}
+function $(id){return document.getElementById(id);}
+
+var lastSummary="";
+function render(){
+  var p=params(), a=analyse(p);
+  var enough=a.gap<=0&&!a.sim.lockedGap;
+  var vState=a.gap>0?"bad":(a.sim.lockedGap?"warn":"ok");
+  $("simulator").dataset.state=vState;
+  $("statusPill").textContent=vState==="ok"?"達標 · 按這組假設":(vState==="warn"?"流動性斷層風險":"有缺口 · 需要調整");
+  /* verdict */
+  if(a.sim.lockedGap&&a.gap>0){
+    $("vMain").textContent="總額不足，而且錢先被鎖住";
+    $("vSub").textContent="退休時總資產比所需本金少"+fmt(a.gap)+"，可動用資產更會在強積金"+Math.round(a.sim.unlock)+"歲解鎖前先耗盡，出現流動性斷層。";
+  }else if(a.sim.lockedGap){
+    $("vMain").textContent="總數夠，但錢被鎖住";
+    $("vSub").textContent="可動用資產在強積金"+Math.round(a.sim.unlock)+"歲解鎖前先耗盡——提早退休最常見的死法不是總額不足，而是橋太長、流動性不足。";
+  }else if(enough){
+    $("vMain").textContent="按這組假設，"+Math.round(p.retire)+"歲工作可選成立";
+    $("vSub").textContent="退休時資產足以支付每月"+fmtFull(p.spend)+"（今日購買力）的支出至"+Math.round(p.life)+"歲，仍有盈餘"+fmt(-a.gap)+"。";
+  }else{
+    $("vMain").textContent="按這組假設，還差"+fmt(a.gap);
+    $("vSub").textContent=Math.round(p.retire)+"歲退休、每月花"+fmtFull(p.spend)+"（今日購買力）至"+Math.round(p.life)+"歲，退休時資產不足以覆蓋全部支出。";
+  }
+  $("kRetireLabel").textContent=Math.round(p.retire)+"歲退休時總資產";
+  $("kAssets").textContent=fmt(a.acc.total); $("kAssets").title=fmtFull(a.acc.total);
+  $("kAssetsNote").textContent="可動用"+fmt(a.acc.liquid)+"＋強積金"+fmt(a.acc.mpf)+(a.sim.unlock>p.retire?"（鎖至"+Math.round(a.sim.unlock)+"歲）":"");
+  $("kRequired").textContent=fmt(a.req); $("kRequired").title=fmtFull(a.req);
+  $("kRequiredNote").textContent="支付"+Math.round(p.retire)+"至"+Math.round(p.life)+"歲支出所需的退休時本金"+(p.includeOAA?"（已扣生果金）":"");
+  $("kGapLabel").textContent=a.gap>0?"缺口":"盈餘";
+  $("kGap").textContent=fmt(Math.abs(a.gap)); $("kGap").title=fmtFull(Math.abs(a.gap));
+  $("kGapNote").textContent=a.gap>0?"所需本金減退休時資產":"退休時資產減所需本金";
+  if(a.sim.depletion===null){
+    $("kLasts").textContent="110歲+"; $("kLastsNote").textContent="模擬至110歲資產仍未耗盡";
+  }else if(a.sim.lockedGap){
+    $("kLasts").textContent="約"+Math.floor(a.sim.depletion)+"歲斷層";
+    $("kLastsNote").textContent="可動用資產耗盡；強積金"+Math.round(a.sim.unlock)+"歲解鎖後可再維持至"+
+      (a.sim.finalDepletion===null?"110歲以上":"約"+Math.floor(a.sim.finalDepletion)+"歲");
+  }else{
+    $("kLasts").textContent="約"+Math.floor(a.sim.depletion)+"歲";
+    $("kLastsNote").textContent=a.sim.depletion>=p.life?"超過預期壽命"+Math.round(p.life)+"歲":"比預期壽命"+Math.round(p.life)+"歲早"+Math.max(0,Math.round(p.life-a.sim.depletion))+"年耗盡";
+  }
+  if(a.workOpt!==null){
+    $("kWork").textContent="約"+a.workOpt+"歲";
+    $("kWorkNote").textContent=a.workOpt<=p.retire?"不遲於你的退休目標"+Math.round(p.retire)+"歲":"比你的退休目標遲"+(a.workOpt-Math.round(p.retire))+"年";
+  }else{
+    $("kWork").textContent="75歲前未成立";
+    $("kWorkNote").textContent="按現時供款與支出，75歲前未能工作可選";
+  }
+  /* levers */
+  var lv=[];
+  if(a.gap>0&&p.retire>p.age){
+    var rm=Math.pow(1+p.ret,1/12)-1,n=Math.round((p.retire-p.age)*12);
+    var extra=rm>0?a.gap*rm/(Math.pow(1+rm,n)-1):a.gap/n;
+    lv.push("或者每月多供約<b>"+fmtFull(extra)+"</b>至退休");
+    if(a.req>0)lv.push("或者退休支出降至約<b>"+fmtFull(p.spend*a.acc.total/a.req)+"/月</b>（今日購買力）");
+  }
+  if(!lv.length){
+    lv.push(a.sim.lockedGap
+      ?"槓桿：總額足夠但橋太長——退休前把更多資產放在<b>可動用</b>部分，或延遲退休縮短強積金鎖定期。"
+      :"槓桿：模型上有盈餘"+fmt(-a.gap)+"，可留作回報波動緩衝，或在上方試下提早退休／提高支出會怎樣。");
+  }
+  $("levers").innerHTML=lv.join("　·　");
+
+  renderChart(p,a);
+  renderBridge(p,a);
+  renderSens(p,a);
+
+  lastSummary="【香港退休缺口模擬】"+Math.round(p.age)+"歲，資產"+fmt(p.assets)+"，每月供款"+fmtFull(p.contrib)+
+    "，強積金"+fmt(p.mpf)+"；目標"+Math.round(p.retire)+"歲工作可選，退休每月支出"+fmtFull(p.spend)+"（今日購買力），壽命"+Math.round(p.life)+
+    "歲，回報"+(p.ret*100).toFixed(1)+"%、通脹"+(p.infl*100).toFixed(1)+"%。\n退休時總資產"+fmt(a.acc.total)+"，所需本金"+fmt(a.req)+"，"+
+    (a.gap>0?"缺口"+fmt(a.gap):"盈餘"+fmt(-a.gap))+"；資產可維持到"+(a.sim.depletion===null?"110歲以上":"約"+Math.floor(a.sim.depletion)+"歲"+(a.sim.lockedGap?"出現流動性斷層（強積金"+Math.round(a.sim.unlock)+"歲解鎖後再維持至"+(a.sim.finalDepletion===null?"110歲以上":"約"+Math.floor(a.sim.finalDepletion)+"歲")+"）":""))+
+    "。兩段式長壽橋合計需本金"+fmt(a.bridgeTotal)+"（自己供養至65歲"+fmt(a.segA)+"＋年金尾部折現"+fmt(a.premiumPV)+"），自行供養至"+Math.round(p.life)+"歲需"+fmt(a.selfGross)+
+    "。教育模擬，不構成財務建議。";
+}
+
+function renderChart(p,a){
+  var data=a.sim.yearly.filter(function(d){return d.age<=Math.max(p.life+3,Math.min(100,(a.sim.depletion||p.life)+4));});
+  if(data.length<2)data=a.sim.yearly.slice(0,2);
+  var W=720,H=320,padL=64,padR=16,padT=18,padB=38;
+  var maxAge=data[data.length-1].age, minAge=data[0].age;
+  var maxVal=0; data.forEach(function(d){maxVal=Math.max(maxVal,d.total);});
+  maxVal=maxVal>0?maxVal*1.08:1;
+  function X(age){return padL+(age-minAge)/Math.max(1,(maxAge-minAge))*(W-padL-padR);}
+  function Y(v){return padT+(1-v/maxVal)*(H-padT-padB);}
+  function line(key){return data.map(function(d,i){return (i?"L":"M")+X(d.age).toFixed(1)+" "+Y(Math.max(0,d[key])).toFixed(1);}).join(" ");}
+  var area=line("total")+" L"+X(maxAge).toFixed(1)+" "+Y(0).toFixed(1)+" L"+X(minAge).toFixed(1)+" "+Y(0).toFixed(1)+" Z";
+  var grid="",ticks=4;
+  for(var i=0;i<=ticks;i++){var v=maxVal*i/ticks,y=Y(v);
+    grid+='<line x1="'+padL+'" x2="'+(W-padR)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)" stroke-width="1"/>'+
+      '<text x="'+(padL-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="12" fill="var(--muted)">'+Math.round(v/1e4).toLocaleString("en-HK")+'萬</text>';}
+  var xlabels="",step=(maxAge-minAge)>45?10:5;
+  for(var age=Math.ceil(minAge/step)*step;age<=maxAge;age+=step){
+    xlabels+='<text x="'+X(age)+'" y="'+(H-12)+'" text-anchor="middle" font-size="12" fill="var(--muted)">'+age+'歲</text>';}
+  function marker(age,label,color){
+    if(age<minAge||age>maxAge)return "";
+    return '<line x1="'+X(age)+'" x2="'+X(age)+'" y1="'+padT+'" y2="'+(H-padB)+'" stroke="'+color+'" stroke-width="1.4" stroke-dasharray="5 4"/>'+
+      '<text x="'+(X(age)+5)+'" y="'+(padT+13)+'" font-size="12" font-weight="700" fill="'+color+'">'+label+'</text>';
+  }
+  var peak=data.reduce(function(m,d){return d.total>m.total?d:m;},data[0]);
+  $("chartBox").innerHTML='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="資產逐年走勢圖">'+
+    grid+xlabels+
+    '<path d="'+area+'" fill="var(--chart)" opacity="0.13"/>'+
+    '<path d="'+line("total")+'" fill="none" stroke="var(--chart)" stroke-width="3" stroke-linejoin="round"/>'+
+    '<path d="'+line("liquid")+'" fill="none" stroke="var(--chart2)" stroke-width="2.4" stroke-dasharray="1 0" stroke-linejoin="round"/>'+
+    marker(p.retire,"退休"+Math.round(p.retire)+"歲","var(--teal)")+
+    (a.sim.unlock>p.retire?marker(a.sim.unlock,"強積金解鎖","var(--amber)"):"")+
+    marker(p.life,"壽命"+Math.round(p.life)+"歲","var(--muted)")+
+    (a.sim.depletion!==null&&a.sim.depletion<p.life?marker(Math.floor(a.sim.depletion),a.sim.lockedGap?"流動性斷層":"耗盡","var(--red)"):"")+
+    '<circle cx="'+X(peak.age)+'" cy="'+Y(Math.max(0,peak.total))+'" r="5" fill="var(--chart)" stroke="var(--panel)" stroke-width="2"><title>資產見頂：約'+Math.round(peak.age)+'歲，'+fmt(peak.total)+'</title></circle>'+
+    '</svg>';
+  $("chartNote").innerHTML="資產在約<b>"+Math.round(peak.age)+"歲</b>見頂，約<b>"+fmt(peak.total)+"</b>；"+
+    (a.sim.depletion===null?"其後緩慢下降，模擬至110歲仍未耗盡。":
+     a.sim.lockedGap?"可動用資產（橙線）約<b>"+Math.floor(a.sim.depletion)+"歲</b>耗盡，至強積金"+Math.round(a.sim.unlock)+
+       "歲解鎖前出現流動性斷層；解鎖後靠強積金再維持至"+(a.sim.finalDepletion===null?"<b>110歲以上</b>":"約<b>"+Math.floor(a.sim.finalDepletion)+"歲</b>")+"。":
+      "其後被支出蠶食，約<b>"+Math.floor(a.sim.depletion)+"歲</b>耗盡。")+
+    "名義金額，未按通脹折算回今日購買力。";
+}
+
+function renderBridge(p,a){
+  if(p.retire<65){
+    $("segAAge").textContent=Math.round(p.retire)+"歲 → 65歲（"+Math.round(65-p.retire)+"年）";
+    $("segADesc").textContent="這段沒有年金、沒有津貼。所需本金是這段支出的現值；其中退休至60歲的部分必須以可動用資產持有，60歲起假設強積金以提早退休理由解鎖後可動用。";
+  }else{
+    $("segAAge").textContent="退休年齡已達65歲";
+    $("segADesc").textContent="不用過橋：退休時已可提取強積金並投保年金，第一段為零。";
+  }
+  $("segAAmt").textContent=fmt(a.segA); $("segAAmt").title=fmtFull(a.segA);
+  $("segBAge").textContent=a.tailStart+"歲起 · 終身";
+  $("segBAmt").textContent=fmt(a.premiumPV); $("segBAmt").title=fmtFull(a.premiumPV);
+  $("segBDesc").textContent="假設"+a.tailStart+"歲時以保費"+fmt(a.premium)+"投保年金（派發率"+(p.payout*100).toFixed(1)+
+    "%），每月派約"+fmtFull(spendAt(p,a.tailStart-p.age))+"直至終身；上數是把保費按回報折現回"+Math.round(p.retire)+"歲的本金。";
+  $("bridgeTotal").textContent=fmt(a.bridgeTotal); $("bridgeTotal").title=fmtFull(a.bridgeTotal);
+  var pctA=a.bridgeTotal>0?Math.round(a.segA/a.bridgeTotal*100):0;
+  $("bbA").style.width=pctA+"%"; $("bbB").style.width=(100-pctA)+"%";
+  $("bbALabel").textContent=fmt(a.segA)+"（"+pctA+"%）";
+  $("bbBLabel").textContent=fmt(a.premiumPV)+"（"+(100-pctA)+"%）";
+  var diff=a.selfGross-a.bridgeTotal;
+  $("bridgeCmp").innerHTML="自行供養至"+Math.round(p.life)+"歲需本金 <b>"+fmt(a.selfGross)+"</b>；"+
+    (diff>=0?"年金尾部令所需本金少 <b>"+fmt(diff)+"</b>，而且活過"+Math.round(p.life)+"歲仍繼續派。":
+      "年金尾部反而貴 <b>"+fmt(-diff)+"</b>——買的是「活過"+Math.round(p.life)+"歲仍有收入」的保險，不是平貨。");
+  var warns=[];
+  if(a.premium>5000000)warns.push("所需保費"+fmt(a.premium)+"超過香港年金計劃每名受保人HK$500萬的保費上限，尾部不能全靠這一隻年金覆蓋，要分拆或自行供養一部分。");
+  warns.push("年金派發金額定額不變：按通脹"+(p.infl*100).toFixed(1)+"%計，到"+Math.round(p.life)+"歲時，每月派發只相當於當時支出的約"+Math.round(a.coverageAtLife*100)+
+    "%。長壽橋解決「活太久」，不解決通脹——差額要靠預留緩衝或年金以外的資產補上。");
+  var liquidNeed=p.retire<60?requiredPV(p,p.retire,60,true):0;
+  if(p.retire<60&&a.acc.liquid<liquidNeed)warns.push("警告：退休時可動用資產"+fmt(a.acc.liquid)+"少於退休至60歲強積金解鎖前所需"+fmt(liquidNeed)+"，強積金60歲解鎖前會出現流動性斷層，要靠借貸、兼職或削減支出過渡。");
+  $("bridgeWarn").innerHTML=warns.map(function(w,i){
+    return '<div class="callout '+(i===0&&a.premium>5000000?"bad":"warn")+'">'+w+'</div>';}).join("");
+}
+
+function renderSens(p,a){
+  var rows=[
+    {name:"基準情境",p:p,a:a,base:true},
+    {name:"回報低2個百分點（"+Math.max(0,(p.ret*100-2)).toFixed(1)+"%）",p:params({ret:Math.max(0,p.ret-0.02)})},
+    {name:"通脹高2個百分點（"+((p.infl*100+2).toFixed(1))+"%）",p:params({infl:p.infl+0.02})},
+    {name:"活到95歲",p:params({life:95})}
+  ];
+  $("sensBody").innerHTML=rows.map(function(r){
+    var ra=r.a||analyse(r.p);
+    var gapHtml=ra.gap>0?'<span class="neg">缺'+fmt(ra.gap)+'</span>':'<span class="pos">盈餘'+fmt(-ra.gap)+'</span>';
+    var lasts=ra.sim.depletion===null?"110歲+":"約"+Math.floor(ra.sim.depletion)+"歲"+(ra.sim.lockedGap?"（流動性斷層）":"");
+    return '<tr'+(r.base?' class="base"':"")+'><td>'+r.name+'</td><td class="num">'+gapHtml+'</td><td class="num">'+lasts+'</td></tr>';
+  }).join("");
+}
+
+$("copyBtn").addEventListener("click",function(){
+  function done(){$("copyMsg").textContent="已複製，可以貼給家人或自己記錄。";}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(lastSummary).then(done,function(){$("copyMsg").textContent=lastSummary;});
+  }else{
+    var ta=document.createElement("textarea");ta.value=lastSummary;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");done();}catch(e){$("copyMsg").textContent=lastSummary;}
+    document.body.removeChild(ta);
+  }
+});
+
+
+document.querySelectorAll("[data-prefill]").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    var vals;
+    try{vals=JSON.parse(btn.getAttribute("data-prefill"));}catch(e){return;}
+    FIELDS.forEach(function(f){
+      if(vals[f.key]!==undefined){state[f.key]=vals[f.key];
+        document.getElementById("in-"+f.key).value=vals[f.key];
+        var rg=document.getElementById("rg-"+f.key);
+        rg.value=Math.min(Math.max(vals[f.key],f.min),parseFloat(rg.max));}
+    });
+    clearPresets();
+    var oaa=btn.getAttribute("data-oaa")==="1";
+    state.includeOAA=oaa; document.getElementById("includeOAA").checked=oaa;
+    render();
+    var note=document.getElementById("prefillNote");
+    note.textContent="已預填問答例子："+(btn.getAttribute("data-prefill-label")||"")+"。數字已填入下方「你的數字」，可自由修改。";
+    note.style.display="block";
+    document.getElementById("simulator").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+});
+
+render();
+</script>
+</body>
+</html>
